@@ -73,6 +73,27 @@ public class TestDatabase
         return (bool)(await command.ExecuteScalarAsync())!;
     }
 
+
+    // Waiting out the real lifetime is too slow, so the expiry is moved into the past
+    public async Task ExpireOtpAsync(long accountId)
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            @"  UPDATE OTP
+                SET expired_at = DATEADD(MINUTE , -1 , GETDATE())
+                WHERE account_id = @accountId",
+            connection
+        );
+
+        command.Parameters.AddWithValue("@accountId" , accountId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+
     private async Task<T> ScalarAsync<T>(string sql , long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);

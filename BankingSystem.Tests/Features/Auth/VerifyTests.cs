@@ -66,6 +66,37 @@ public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
     }
 
 
+    // VER-03 : malformed codes stop at validation before SQL server could truncate them to 6 characters
+    [Theory]
+    [InlineData("12345")]
+    [InlineData("1234567")]
+    [InlineData("12345a")]
+    [InlineData("123456abc")]
+    [InlineData("")]
+    public async Task VerifyOtp_MalformedCode_ReturnsBadRequest(string OtpCode)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var response = await VerifyAsync(accountId , OtpCode);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+    }
+
+
+    // VER-04 : the right code is refused once its lifetime is over
+    [Fact]
+    public async Task VerifyOtp_ExpiredCode_ReturnsUnprocessable()
+    {
+        var (accountId , OtpCode) = await RegisterWithOtpAsync();
+        await m_database.ExpireOtpAsync(accountId);
+
+        var response = await VerifyAsync(accountId , OtpCode);
+
+        await AssertCodeRejectedAsync(response);
+        Assert.False(await m_database.IsLastestVerifiedAsync(accountId , Purpose));
+    }
+
+
     // VER-05 : a code that was already accepted cannot be replayed
     [Fact]
     public async Task VerifyOtp_UsedCode_CannotBeReplayed()
