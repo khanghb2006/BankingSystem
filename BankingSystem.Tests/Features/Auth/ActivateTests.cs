@@ -47,6 +47,49 @@ public class ActivateTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("Active" , await m_database.GetAccountStatusAsync(accountId));
     }
 
+    // ACT-03 , ACT-04 : without a verified OTP the account must stay in Pending
+    [Theory]
+    [InlineData(false)] // ACT-04 : no OTP was ever request
+    [InlineData(true)] // ACT-03 : an OTP was requested but not never verified
+    public async Task Activate_WithoutVerifiedOtp_ReturnsConflict(bool requestOtp)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        if (requestOtp)
+        {
+            (await m_client.PostAsJsonAsync("/api/auth/otp" , new{accountId , Purpose}))
+                .EnsureSuccessStatusCode();
+        }
+
+        var response = await ActivateAsync(accountId);
+
+        await AssertNotVerifiedAsync(response);
+        Assert.Equal("Pending" , await m_database.GetAccountStatusAsync(accountId));
+    }
+
+    // ACT-05 : a verified OTP is good for one activation only
+    [Fact]
+    public async Task Activate_Twice_SecondCallReturnsConflict()
+    {
+        var accountId = await RegisterVerifiedAccountAsync();
+        (await ActivateAsync(accountId)).EnsureSuccessStatusCode();
+
+        var response = await ActivateAsync(accountId);
+
+        await AssertNotVerifiedAsync(response);
+        Assert.Equal("Active" , await m_database.GetAccountStatusAsync(accountId));
+    }
+
+    private static Task AssertNotVerifiedAsync(HttpResponseMessage response)
+    {
+        return ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Conflict , 110010 , "account");
+    }
+
+    private Task<HttpResponseMessage> ActivateAsync(long accountId)
+    {
+        return m_client.PostAsJsonAsync("/api/auth/activate" , new {accountId});
+    }
+
     // Precondition share by the Active cases : a Pending account with a verified Register OTP
     private async Task<long> RegisterVerifiedAccountAsync()
     {
