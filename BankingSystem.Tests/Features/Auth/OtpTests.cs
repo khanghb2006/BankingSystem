@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -77,6 +78,50 @@ public class OtpTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.NotEqual(ReadOtpId(first) , ReadOtpId(second));
     }
+
+
+    // OTP-07 : a guest may only ask for the whitelisted purpose
+    [Theory]
+    [InlineData("Transaction")]
+    [InlineData("Login")]
+    [InlineData("Verify Email")]
+    [InlineData("register")]
+    [InlineData("")]
+    public async Task RequestOtp_ForbiddenPurpose_CreatesNothing(string purpose)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var response = await m_client.PostAsJsonAsync(OtpUrl , new {accountId , purpose});
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+        Assert.Equal(0 , await m_database.CountOtpAsync(accountId));
+    }
+
+
+    // OTP-08 , OTP-09 : missing or unusable fields never reach the database
+    [Theory]
+    [InlineData("""{"accountId":1}""")]
+    [InlineData("""{"purpose":"Register"}""")]
+    [InlineData("""{"accountId":0,"purpose":"Register"}""")]
+    [InlineData("""{"accountId":-1,"purpose":"Register"}""")]
+    public async Task RequestOtp_InvalidBody_ReturnsBadRequest(string json)
+    {
+        var content = new StringContent(json , Encoding.UTF8 , "appilication/json");
+        var response = await m_client.PostAsJsonAsync(OtpUrl , content);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+    }
+
+
+    // OTP-10 : an unknown account is reported as not found
+    [Fact]
+    public async Task RequestOtp_UnknownAccount_ReturnsNotFound()
+    {
+        var response = await m_client.PostAsJsonAsync(OtpUrl , new {accountId = long.MaxValue , Purpose});
+        
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.NotFound , 121000 , "otp");
+    }
+
 
     // Every case here expects the request itself to succeed
     private async Task<JsonDocument> RequestOtpAsync(long accountId)

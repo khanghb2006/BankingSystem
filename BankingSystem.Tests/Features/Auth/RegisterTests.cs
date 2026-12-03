@@ -124,4 +124,109 @@ public class RegisterTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(expectedCode , error.GetProperty("code").GetInt32());
         Assert.Equal("account" , error.GetProperty("domain").GetString());
     }
+
+
+    // REG-09 : a client can never choose its own role or status 
+    [Fact]
+    public async Task Register_ExtraPrivilegedFields_AreIgnored()
+    {
+        var request = ApiTestHelpers.NewRegisterBody();
+
+        request["role"] = "Admin";
+        request["status"] = "Active";
+
+        var response = await m_client.PostAsJsonAsync(RegisterUrl , request);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+
+        using var body = await ApiTestHelpers.ReadBodyAsync(response);
+        var data = body.RootElement.GetProperty("data");
+
+        Assert.Equal("Customer" , data.GetProperty("role").GetString());
+        Assert.Equal("Pending" , data.GetProperty("status").GetString());
+    }
+
+
+    // REG-10 : every field is madatory
+    [Theory]
+    [InlineData("username")]
+    [InlineData("email")]
+    [InlineData("phoneNumber")]
+    [InlineData("password")]
+    public async Task Register_MissingField_ReturnsBadRequest(string field)
+    {
+        var request = ApiTestHelpers.NewRegisterBody();
+        request.Remove(field);
+
+        var response = await m_client.PostAsJsonAsync(RegisterUrl , request);
+
+        await AssertInvalidAsync(response);
+    }
+
+
+    // REG-11 , REG-11b : password length is accepted from 8 to 12 character only
+    [Theory]
+    [InlineData(7 , HttpStatusCode.BadRequest)]
+    [InlineData(8 , HttpStatusCode.OK)]
+    [InlineData(128 , HttpStatusCode.OK)]
+    [InlineData(129 , HttpStatusCode.BadRequest)]
+    public async Task Register_PasswordLength_RespectsBounds(int lenght , HttpStatusCode expected)
+    {
+        var request = ApiTestHelpers.NewRegisterBody();
+        request["password"] = new string('a' , lenght);
+
+        var response = await m_client.PostAsJsonAsync(RegisterUrl , request);
+
+        Assert.Equal(expected , response.StatusCode);
+    }
+
+
+    // Built in code because a 51 character value is unreadable as a literal
+    public static TheoryData<string> InvalidUsernames
+    {
+        get
+        {
+            return new TheoryData<string>
+            {
+                "has space" , "o'neil" , "bob\n" , "ab" , new string('a' , 51) , "josé"
+            };
+        }
+    }
+
+
+    // REG-12 : only letters, digits, underscore and dot are allowed
+    [Theory]
+    [MemberData(nameof(InvalidUsernames))]
+    public async Task Register_InvalidUsername_ReturnsBadRequest(string username)
+    {
+        var request = ApiTestHelpers.NewRegisterBody();
+        request["username"] = username;
+
+        var response = await m_client.PostAsJsonAsync(RegisterUrl , request);
+
+        await AssertInvalidAsync(response);
+    }
+
+
+    // REG-16 : a validation error must not echo the password back
+    [Fact]
+    public async Task Register_RejectedPassowrd_IsNotEchoed()
+    {
+        const string shortPassword = "Zq7!xk9";
+        
+        var request = ApiTestHelpers.NewRegisterBody();
+        request["password"] = shortPassword;
+
+        var response = await m_client.PostAsJsonAsync(RegisterUrl , request);
+
+        await AssertInvalidAsync(response);
+        Assert.DoesNotContain(shortPassword , await response.Content.ReadAsStringAsync());
+    }
+
+
+    private static Task AssertInvalidAsync(HttpResponseMessage response)
+    {
+        return ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+    }
+
 }               

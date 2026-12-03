@@ -93,6 +93,15 @@ public class TestDatabase
     }
 
 
+    // Proves a rejected request left no OTP behind
+    public async Task<int> CountOtpAsync(long accountId)
+    {
+        return await ScalarAsync<int> (
+            "SELECT COUNT(*) FROM OTP WHERE account_id = @accountId",
+            accountId
+        );
+    }
+
 
     private async Task<T> ScalarAsync<T>(string sql , long accountId)
     {

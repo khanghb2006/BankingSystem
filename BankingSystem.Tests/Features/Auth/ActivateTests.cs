@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -79,6 +80,37 @@ public class ActivateTests : IClassFixture<WebApplicationFactory<Program>>
         await AssertNotVerifiedAsync(response);
         Assert.Equal("Active" , await m_database.GetAccountStatusAsync(accountId));
     }
+
+
+    //ACT-06 : a verified OTP of one account must not unlock o=another
+    [Fact] 
+    public async Task Activate_WithOtpOfAnotherAccount_ReturnsConflict()
+    {
+        var accountA = await ApiTestHelpers.RegisterAccountAsync(m_client);
+        var accountB = await RegisterVerifiedAccountAsync();
+
+        var response = await ActivateAsync(accountA);
+        await AssertNotVerifiedAsync(response);
+
+        Assert.Equal("Pending" , await m_database.GetAccountStatusAsync(accountA));
+        (await ActivateAsync(accountB)).EnsureSuccessStatusCode();
+    }
+
+
+
+    // ACT-09 : an unusable account id is stopped at the API bundary
+    [Theory]
+    [InlineData("""{}""")]
+    [InlineData("""{"accountId":0}""")]
+    [InlineData("""{"accountId":-5}""")]
+    public async Task Activate_InvalidAccountId_ReturnsBadRequest(string json)
+    {
+        var content = new StringContent(json , Encoding.UTF8 , "application/json");
+        var response = await m_client.PostAsJsonAsync("/api/auth/activate" , content);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+    }
+
 
     private static Task AssertNotVerifiedAsync(HttpResponseMessage response)
     {
