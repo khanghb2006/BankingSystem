@@ -50,6 +50,7 @@ public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(await m_database.IsLastestVerifiedAsync(accountId , Purpose));
     }
 
+
     // VER-02 : a wrong code is reject and change nothing
     [Fact]
     public async Task VerifyOtp_WrongCode_ReturnsUnprocessable()
@@ -64,6 +65,20 @@ public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
         Assert.False(await m_database.IsLastestVerifiedAsync(accountId , Purpose));
     }
 
+
+    // VER-05 : a code that was already accepted cannot be replayed
+    [Fact]
+    public async Task VerifyOtp_UsedCode_CannotBeReplayed()
+    {
+        var (accountId , OtpCode) = await RegisterWithOtpAsync();
+        (await VerifyAsync(accountId , OtpCode)).EnsureSuccessStatusCode();
+
+        var response = await VerifyAsync(accountId , OtpCode);
+
+        await AssertCodeRejectedAsync(response);
+    }
+
+
     // VER-06 : requesting a new OTP retires the previous code
     [Fact] 
     public async Task VerifyOtp_ReplacedCode_OnlyNewCodeWorks()
@@ -76,6 +91,34 @@ public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
         var accepted = await VerifyAsync(accountId , newCode);
         Assert.Equal(HttpStatusCode.OK , accepted.StatusCode);
     }
+
+    
+    // VER-07 : a Register code is worthless for any other purpose
+    [Fact]
+    public async Task VerifyOtp_WrongPurpose_ReturnsUnprocessable()
+    {
+        var (accountId , OtpCode) = await RegisterWithOtpAsync();
+
+        var response = await VerifyAsync(accountId , OtpCode , "PasswordReset");
+
+        await AssertCodeRejectedAsync(response);
+        Assert.False(await m_database.IsLastestVerifiedAsync(accountId , Purpose));
+    }
+
+
+    // VER-08 : one account cannot spend the code of another account
+    [Fact]
+    public async Task VerifyOtp_CodeOfAnotherAccount_ReturnsUnprocessable()
+    {
+        var (accountA , codeOfA) = await RegisterWithOtpAsync();
+        var (accountB , codeOfB) = await RegisterWithOtpAsync();
+
+        var response = await VerifyAsync(accountA , codeOfB);
+
+        await AssertCodeRejectedAsync(response);
+        Assert.False(await m_database.IsLastestVerifiedAsync(accountB , Purpose));
+    }
+
 
     // Precondition of every case : a Pending account holding a fresh Register OTP
     private async Task<(long accountId , string OtpCode)> RegisterWithOtpAsync()
@@ -93,9 +136,9 @@ public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
         return await m_database.GetLatestUnverifiedOtpCodeAsync(accountId , Purpose);
     }
 
-    private Task<HttpResponseMessage> VerifyAsync(long accountId , string otpCode)
+    private Task<HttpResponseMessage> VerifyAsync(long accountId , string otpCode , string purpose = Purpose)
     {
-        return m_client.PostAsJsonAsync(VerifyUrl , new {accountId , otpCode , Purpose});
+        return m_client.PostAsJsonAsync(VerifyUrl , new {accountId , otpCode , Purpose = purpose});
     }
 
     private static Task AssertCodeRejectedAsync(HttpResponseMessage response)
