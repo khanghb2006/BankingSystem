@@ -29,4 +29,12 @@ public interface IAuthService
         ActivateRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<LoginResponseDto> LoginAsync (
+        LoginRequestDto request,
+        string ipAddress,
+        string device,
+        CancellationToken cancellationToken
+    );
 }

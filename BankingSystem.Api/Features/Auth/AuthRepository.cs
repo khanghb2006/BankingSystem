@@ -129,7 +129,11 @@ public class AuthRepository
             Username : row.Get<string>("username"),
             PasswordHash : row.Get<string>("password_hash"),
             Role : row.Get<string>("role"),
-            Status : row.Get<string>("status")
+            Status : row.Get<string>("status"),
+            Email : row.Get<string>("email"),
+            PhoneNumber : row.Get<string>("phone_number"),
+            CreatedAt : row.Get<DateTime>("created_at"),
+            UpdatedAt : row.Get<DateTime?>("updated_at")
         );
     }
 

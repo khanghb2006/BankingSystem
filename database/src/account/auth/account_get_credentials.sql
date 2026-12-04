@@ -33,9 +33,13 @@ BEGIN
     SELECT 
         account_id,
         username,
+        email,
+        phone_number,
         password_hash,
         role,
-        status
+        status,
+        created_at,
+        updated_at
     FROM Account
     WHERE (@account_id IS NOT NULL AND account_id = @account_id)
         OR (@username IS NOT NULL AND username = @username);

@@ -7,9 +7,13 @@ namespace BankingSystem.Api.Features.Auth;
 public record AccountCredentials (
     long AccountId,
     string Username,
+    string Email,
+    string PhoneNumber,
     string PasswordHash,
     string Role,
-    string Status
+    string Status,
+    DateTime CreatedAt,
+    DateTime? UpdatedAt
 )
 {
 

@@ -1,7 +1,12 @@
-using Microsoft.AspNetCore.Identity;
-using BankingSystem.Api.Common;
-using BankingSystem.Api.Features.Auth.Dtos;
+using System.Text;
 using System.Globalization;
+using System.Security.Claims;
+using BankingSystem.Api.Common;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using BankingSystem.Api.Features.Auth.Dtos;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace BankingSystem.Api.Features.Auth;
 
@@ -15,17 +20,22 @@ public class AuthService : IAuthService
     private readonly IHostEnvironment m_environment;
     private readonly ILogger<AuthService> m_logger;
 
+    private readonly IConfiguration m_configuration;
+    
+
     private readonly PasswordHasher<string> m_passwordHasher = new PasswordHasher<string>();
 
     public AuthService(
         AuthRepository repository,
         IHostEnvironment environment,
-        ILogger<AuthService> logger
+        ILogger<AuthService> logger,
+        IConfiguration configuration
     )
     {
         this.m_repository = repository;
         this.m_environment = environment;
         this.m_logger = logger;
+        this.m_configuration = configuration;
     }
 
     public async Task<AccountResponseDto> RegisterAsync(
@@ -135,6 +145,56 @@ public class AuthService : IAuthService
         }
 
         return account;
+    }
+
+
+    public async Task<LoginResponseDto> LoginAsync (
+        LoginRequestDto request,
+        string ipAddress,
+        string device,
+        CancellationToken cancellationToken
+    )
+    {
+        var account = await AuthenticateAsync(request , ipAddress , device , cancellationToken);
+
+        var profile = new AccountResponseDto (
+            AccountId : account.AccountId,
+            Username : account.Username,
+            Email : account.Email,
+            PhoneNumber : account.PhoneNumber,
+            Role : account.Role,
+            Status : account.Status,
+            CreatedAt : account.CreatedAt,
+            UpdatedAt : account.UpdatedAt
+        );
+
+        return new LoginResponseDto(IssuedToken(account) , profile);
+    }
+
+
+    // Sign the identity so later request can be trusted without a server side session
+    private string IssuedToken(AccountCredentials account)
+    {
+        var secret = m_configuration["Jwt:Secret"]
+            ?? throw new InvalidOperationException("Missing configuration `Jwt:Secret`");
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+
+        var description = new SecurityTokenDescriptor
+        {
+            Issuer = m_configuration["Jwt:Issuer"],
+            Audience = m_configuration["Jwt:Audience"],
+            Subject = new ClaimsIdentity(new[]
+            {
+                new Claim("sub" , account.AccountId.ToString()),
+                new Claim("username" , account.Username),
+                new Claim("role" , account.Role)
+            }),
+            Expires = DateTime.UtcNow.AddMinutes(60),
+            SigningCredentials = new SigningCredentials(key , SecurityAlgorithms.HmacSha256)
+        };
+
+        return new JsonWebTokenHandler().CreateToken(description);
     }
 
 

@@ -75,4 +75,24 @@ public class AuthController : ControllerBase
             "Account activated. You can now log in"
         );
     }
+
+
+    // POST api/auth/login
+    [HttpPost("login")]
+    public async Task<ApiResponse<LoginResponseDto>> Login(
+        LoginRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        var userAgent = Request.Headers.UserAgent.ToString();
+
+        var device = string.IsNullOrEmpty(userAgent) ? "unknown" : userAgent;
+
+        var result = await m_authService.LoginAsync(request , ipAddress , device , cancellationToken);
+
+        return ApiResponse<LoginResponseDto>.Ok(result , "Login successful");
+
+    }
 }
