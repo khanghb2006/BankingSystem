@@ -27,7 +27,14 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         string message;
         ApiError error;
 
-        if (exception is ProcedureException procedureException
+        if (exception is ApiException apiException)
+        {
+            message = apiException.Message;
+            error = new ApiError(apiException.StatusCode , apiException.Domain);
+            statusCode = apiException.StatusCode;
+        }
+
+        else if (exception is ProcedureException procedureException
             && procedureException.ErrorNumber >= FirstBusinessErrorNumber)
         {
             // Business error raised by a procedure: the message is safe to show to the client.

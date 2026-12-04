@@ -1,5 +1,7 @@
-using BankingSystem.Api.Features.Auth.Dtos;
 using Microsoft.AspNetCore.Identity;
+using BankingSystem.Api.Common;
+using BankingSystem.Api.Features.Auth.Dtos;
+using System.Globalization;
 
 namespace BankingSystem.Api.Features.Auth;
 
@@ -87,5 +89,65 @@ public class AuthService : IAuthService
             request.AccountId,
             cancellationToken
         );
+    }
+
+    
+    // Checks a login attempt and records it outcome in the login history
+    private async Task<AccountCredentials> AuthenticateAsync (
+        LoginRequestDto request,
+        string ipAddress,
+        string device,
+        CancellationToken cancellationToken
+    )
+    {
+        var account  = await m_repository.GetCredentialsAsync(request.Username , cancellationToken);
+
+        // No history here
+        if (account is null)
+            throw InvalidCredentials();
+
+        var verification = m_passwordHasher.VerifyHashedPassword (
+            account.Username,
+            account.PasswordHash,
+            request.Password
+        );
+
+        var passwordMatches = verification != PasswordVerificationResult.Failed;
+
+        var isActive = account.Status == "Active";
+
+        await m_repository.CreateLoginHistoryAsync (
+            account.AccountId,
+            Truncate(ipAddress , 50),
+            Truncate(device , 100),
+            passwordMatches && isActive ? "Successful" : "Failed",
+            cancellationToken
+        );
+
+
+        if (!passwordMatches)
+            throw InvalidCredentials();
+
+        
+        if (!isActive)
+        {
+            throw new ApiException(StatusCodes.Status403Forbidden , "auth" , "Account is not active");
+        }
+
+        return account;
+    }
+
+
+    // one message for both causes so usernames cannot be probed
+    private static ApiException InvalidCredentials()
+    {
+        return new ApiException(StatusCodes.Status401Unauthorized , "auth" , "Invalid username or password");
+    }
+
+
+    // Keeps client controlled values within the column size
+    private static string Truncate(string value , int maxLength)
+    {
+        return value.Length <= maxLength ? value : value[..maxLength];
     }
 }
