@@ -102,6 +102,63 @@ public class AuthRepository
         return ToAccount(rows[0]);
     }
 
+
+    // dbo.sp_account_get_credentials : null means the username does not exits
+    public async Task<AccountCredentials?> GetCredentialsAsync (
+        string username,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@username"] = username
+        };
+
+        var rows = await m_executor.QueryAsync(
+            "dbo.sp_account_get_credentials" , 
+            parameters,
+            cancellationToken
+        );
+
+        if (rows.Count == 0) return null;
+
+        var row = rows[0];
+
+        return new AccountCredentials(
+            AccountId : row.Get<long>("account_id"),
+            Username : row.Get<string>("username"),
+            PasswordHash : row.Get<string>("password_hash"),
+            Role : row.Get<string>("role"),
+            Status : row.Get<string>("status")
+        );
+    }
+
+
+    // dbo.sp_login_history_create : every attempt on a existing account leaves a trace
+    public async Task CreateLoginHistoryAsync(
+        long accountId , 
+        string ipAddress,
+        string device,
+        string loginStatus,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameter = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@ip_address"] = ipAddress,
+            ["@device"] = device,
+            ["@login_status"] = loginStatus
+        };
+
+        await m_executor.QueryAsync(
+            "dbo.sp_login_history_create",
+            parameter,
+            cancellationToken
+        );
+    }
+
+
     private static AccountResponseDto ToAccount(ResultRow row)
     {
         return new AccountResponseDto(

@@ -34,6 +34,7 @@ BEGIN
         account_id,
         username,
         password_hash,
+        role,
         status
     FROM Account
     WHERE (@account_id IS NOT NULL AND account_id = @account_id)
