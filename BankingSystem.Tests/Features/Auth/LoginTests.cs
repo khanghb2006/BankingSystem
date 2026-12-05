@@ -113,6 +113,108 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
 
+    // LOG-06 : a wrong password is refused with the generic message and leaves a failed row
+    [Fact]
+    public async Task Login_WrongPassword_ReturnsUnauthorizedAndRecordsFailure()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        var response = await LoginAsync(account.Username , "WrongPassword");
+
+        await AssertRejectedAsync(response , HttpStatusCode.Unauthorized);
+
+        Assert.Equal("Failed" , (await m_database.GetLatestLoginHistoryAsync(account.AccountId))?.Status);
+    }
+
+
+    // LOG-07 , LOG-08 : an unknown username looks exactly like a wrong password
+    [Fact]
+    public async Task Login_UnknownUsername_IsIndistinguishableFromWrongPassword()
+    {
+        var account  = await CreateAccountAsync(active : true);
+
+        var wrongPassword = await LoginAsync(account.Username , "WrongPassword");
+        var unknownUser = await LoginAsync("unknownUser" , "WrongPassword");
+
+        Assert.Equal(await ReadMessageAsync(wrongPassword) , await ReadMessageAsync(unknownUser));
+
+        await AssertRejectedAsync(unknownUser , HttpStatusCode.Unauthorized);
+    }
+
+
+    // LOG-09 : a Pending account with the right password is refused and recorded as Failed
+    [Fact]
+    public async Task Login_PendingAccount_ReturnsForbiddenAndRecordsFailure()
+    {
+        var account = await CreateAccountAsync(active : false);
+
+        var response = await LoginAsync(account.Username , account.Password);
+
+        await AssertRejectedAsync(response , HttpStatusCode.Forbidden);
+
+        Assert.Equal("Failed" , (await m_database.GetLatestLoginHistoryAsync(account.AccountId))?.Status);
+    }
+
+
+    // LOG-10 : without the password nobody learns the account is Pending
+    [Fact]
+    public async Task Login_PendingAccountWrongPassword_ReturnsUnauthorized()
+    {
+        var account = await CreateAccountAsync(active : false);
+
+        var response = await LoginAsync(account.Username , "WrongPassword");
+
+        await AssertRejectedAsync(response , HttpStatusCode.Unauthorized);
+    }
+
+
+    // LOG-11 : any status other than Active blocks the login
+    [Theory]
+    [InlineData("Locked")]
+    [InlineData("Disabled")]
+    public async Task Login_AccountNoLongerActive_ReturnsForbidden(string status)
+    {
+        var account = await CreateAccountAsync(active : true);
+        await m_database.SetAccountStatusAsync(account.AccountId , status);
+
+        var response = await LoginAsync(account.Username , account.Password);
+
+        await AssertRejectedAsync(response , HttpStatusCode.Forbidden);
+    }
+
+
+    // LOG-12 : password are case sensitive
+    [Fact] 
+    public async Task Login_PasswordWithDifferentCase_ReturnsUnauthorized()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        var response = await LoginAsync(account.Username , account.Password.ToUpperInvariant());
+
+        await AssertRejectedAsync(response , HttpStatusCode.Unauthorized);
+    }
+
+
+    // LOG-13 : every attempt is recorded, failure do not lock the account yet 
+    [Fact]
+    public async Task Login_ThreeFailuresThenSuccess_RecordsVeryAttempt()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        for (var attempt = 0; attempt < 3 ; attempt++)
+        {
+            var failed = await LoginAsync(account.Username , "WrongPassword");
+            Assert.Equal(HttpStatusCode.Unauthorized , failed.StatusCode);
+        }
+
+        var response = await LoginAsync(account.Username , account.Password);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+        Assert.Equal(3 , await m_database.CountLoginHistoryAsync(account.AccountId , "Failed"));
+        Assert.Equal(1 , await m_database.CountLoginHistoryAsync(account.AccountId , "Successful"));
+    }
+
+
     //Precondion of every case : a fresh account , Active when the full register flow is run
     private async Task<(long AccountId , string Username , string Password)> CreateAccountAsync(bool active)
     {
@@ -200,5 +302,20 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
         }
 
         return found;
+    }
+
+
+    private static async Task<string?> ReadMessageAsync(HttpResponseMessage response)
+    {
+        using var body = await ApiTestHelpers.ReadBodyAsync(response);
+        return body.RootElement.GetProperty("message").GetString();
+    }
+
+
+    // A refused login carries the auth error and never a token
+    private static async Task AssertRejectedAsync(HttpResponseMessage response , HttpStatusCode status)
+    {
+        await ApiTestHelpers.AssertErrorAsync(response , status , (int) status , "auth");
+        Assert.DoesNotContain("token" , await response.Content.ReadAsStringAsync());
     }
 }

@@ -103,6 +103,41 @@ public class TestDatabase
     }
 
 
+    public async Task<int> CountLoginHistoryAsync(long accountId , string status)
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            "SELECT COUNT(*) FROM LoginHistory WHERE account_id = @accountId AND login_status = @status",
+            connection
+        );
+
+        command.Parameters.AddWithValue("@accountId" , accountId);
+        command.Parameters.AddWithValue("@status" , status);
+
+        return (int) (await command.ExecuteScalarAsync())!;
+    }
+
+
+    // Admin locking arrives in task19, until the the status is changed directly
+    public async Task SetAccountStatusAsync(long accountId , string status)
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand (
+            "UPDATE Account SET status = @status WHERE account_id = @accountId",
+            connection
+        );
+
+        command.Parameters.AddWithValue("@accountId" , accountId);
+        command.Parameters.AddWithValue("@status" , status);
+
+        await command.ExecuteScalarAsync();
+    }
+
+
     public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);
