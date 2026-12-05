@@ -103,6 +103,33 @@ public class TestDatabase
     }
 
 
+    public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand (
+            @"SELECT TOP 1 login_status , ip_address , device
+            FROM LoginHistory
+            WHERE account_id = @accountId
+            ORDER BY login_id DESC",
+            connection
+        );
+
+        command.Parameters.AddWithValue("@accountId" , accountId);
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if(!await reader.ReadAsync()) return null;
+
+        return new LoginHistoryEntry (
+            reader.GetString(0),
+            reader.GetString(1),
+            reader.GetString(2)
+        );
+    }
+
+
     private async Task<T> ScalarAsync<T>(string sql , long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);
