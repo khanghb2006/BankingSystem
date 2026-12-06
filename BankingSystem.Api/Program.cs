@@ -1,8 +1,12 @@
+using System.Text;
+
 using BankingSystem.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 using BankingSystem.Api.Common;
+using Microsoft.IdentityModel.Tokens;
 using BankingSystem.Api.Features.Auth;
 using BankingSystem.Api.Features.Branches;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +48,57 @@ builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+
+// Same secret AuthService signs with; failing at startup beats failing on the first request
+var jwtSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("Missing configuration `Jwt:Secret`");
+
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Keep claim names exactly as AuthService writes them ("sub" , "username" , "role")
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+
+
+            // Only the algorith we sign with; reject "alg: none" and algorithms swap
+            ValidAlgorithms = new [] {SecurityAlgorithms.HmacSha256},
+
+
+            // Issuer and validator are the same server so no clock drift to telerate
+            ClockSkew = TimeSpan.Zero,
+
+            NameClaimType = "username",
+            RoleClaimType = "role"
+        };
+
+
+        options.Events = new JwtBearerEvents
+        {
+            // Missing or invalid token : answer with the standart envelope instead of an empty 401
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+
+                var error = new ApiError(StatusCodes.Status401Unauthorized , "auth");
+
+                await context.Response.WriteAsJsonAsync(
+                    ApiResponse<object>.Fail("Authentication required" , error)
+                );
+            }  
+        };
+
+    });
+
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
@@ -61,6 +116,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthorization();
 app.UseAuthorization();
 
 app.MapControllers();
