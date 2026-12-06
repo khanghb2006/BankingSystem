@@ -1,6 +1,8 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -216,9 +218,12 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
 
 
     //Precondion of every case : a fresh account , Active when the full register flow is run
-    private async Task<(long AccountId , string Username , string Password)> CreateAccountAsync(bool active)
+    private async Task<(long AccountId , string Username , string Password)> CreateAccountAsync(bool active , string? password = null)
     {
         var registerBody = ApiTestHelpers.NewRegisterBody();
+
+        if (password is not null)
+            registerBody["password"] = password;
 
         string RegisterUrl = "/api/auth/register";
 
@@ -253,6 +258,55 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
         );
     }
 
+
+    [Theory]
+    [InlineData("""{"password":"Sup3rSecret!"}""")]
+    [InlineData("""{"username":"someone"}""")]
+    [InlineData("""{"username":"","password":"Sup3rSecret!"}""")]
+    [InlineData("""{"username":"someone","password":""}""")]
+    [InlineData("LONG_USERNAME")]      // LOG-15 : 51 characters would be truncated by SQL Server
+    [InlineData("LONG_PASSWORD")]      // LOG-16 : 129 characters
+    [InlineData("")]                   // LOG-17 : empty body
+    [InlineData("""{"username":""")]   // LOG-17 : broken JSON
+    public async Task Login_InvalidBody_ReturnsBadRequest(string json)
+    {
+        // InlineData only accepts constants so long values are build here
+        json = json switch
+        {
+            "LONG_USERNAME" => JsonSerializer.Serialize(new {username = new string('a' , 51) , password = "Sup3rSecret!"}),
+            "LONG_PASSWORD" => JsonSerializer.Serialize(new {username = "someone" , password = new string ('a' , 129)}),
+            _ => json
+        };
+
+        var response = await PostRawAsync(json);
+        
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.BadRequest , 400 , "validation");
+    }
+
+
+    // LOG-16 boundary : the longest password registration accepts must also log in 
+    [Fact]
+    public async Task Login_PasswordAtRegistrationMaxLength_Succeeds()
+    {
+        var account = await CreateAccountAsync(active : true , password : new string ('a' , 128));
+
+        var response = await LoginAsync(account.Username , account.Password);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+    }
+
+
+    // LOG-18 : the validation message names fields never echoes their values
+    [Fact]
+    public async Task Login_InvalidBody_MessageDoesNotEchoPassword()
+    {
+        const string password = "Obvious-Secret-Value-2026";
+
+        var response = await LoginAsync("" , password);
+
+        Assert.Equal(HttpStatusCode.BadRequest , response.StatusCode);
+        Assert.DoesNotContain(password , await response.Content.ReadAsStringAsync());
+    }
 
     // A custome User-Agent per request, so the device column can be checked
     private Task<HttpResponseMessage> LoginAsync(string username , string password , string? userAgent = null)
@@ -309,6 +363,13 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
     {
         using var body = await ApiTestHelpers.ReadBodyAsync(response);
         return body.RootElement.GetProperty("message").GetString();
+    }
+
+    
+    // Sends the text as is, no missing field and broken JSON can reach the sever
+    private Task<HttpResponseMessage> PostRawAsync(string json)
+    {
+        return m_client.PostAsync(LoginUrl , new StringContent(json , Encoding.UTF8 , "application/json"));
     }
 
 
