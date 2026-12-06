@@ -308,6 +308,71 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain(password , await response.Content.ReadAsStringAsync());
     }
 
+
+    // LOG-19 : SQL Injection in the username is just an unknown username
+    [Fact]
+    public async Task Login_SqlinjectionUsername_ReturnsUnauthorized()
+    {
+        var response = await LoginAsync(" OR 1=1 --" , "anything");
+
+        await AssertRejectedAsync(response , HttpStatusCode.Unauthorized);
+    }
+
+
+    // LOG-20 : a long User-Agent is cut to the column size instead of failing the login
+    [Fact]
+    public async Task Login_LongUserAgent_IsTruncated()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        var userAgent = new string ('a' , 150);
+
+        var response = await LoginAsync(account.Username , account.Password , userAgent);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+        Assert.Equal(userAgent[..100] , (await m_database.GetLatestLoginHistoryAsync(account.AccountId))?.Device);
+    }
+
+
+    // LOG-21 : the default collation ignores case , the stored username is what comes back
+    [Fact]
+    public async Task Login_UsernameDifferentCase_ReturnsStoredUsername()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        var response = await LoginAsync(account.Username.ToUpperInvariant() , account.Password);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+
+        using var body = await ApiTestHelpers.ReadBodyAsync(response);
+
+        Assert.Equal(account.Username , 
+            body.RootElement.GetProperty("data").GetProperty("account").GetProperty("username").GetString());
+    }
+
+
+    // LOG-22 : SQL server ignores trailing spaces when comparing strings
+    [Fact]
+    public async Task Login_UsernameWithTrailingSpaces_Succeeds()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        var response = await LoginAsync(account.Username + " " , account.Password);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+    }
+
+
+    // LOG-23 : loggin in again does not invalidate anything
+    [Fact]
+    public async Task Login_Twice_BothSuccess()
+    {
+        var account = await CreateAccountAsync(active : true);
+
+        Assert.False(string.IsNullOrEmpty(await LoginForTokenAsync(account.Username , account.Password)));
+        Assert.False(string.IsNullOrEmpty(await LoginForTokenAsync(account.Username , account.Password)));
+    }
+
     // A custome User-Agent per request, so the device column can be checked
     private Task<HttpResponseMessage> LoginAsync(string username , string password , string? userAgent = null)
     {
