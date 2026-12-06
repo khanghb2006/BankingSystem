@@ -8,7 +8,7 @@ namespace BankingSystem.Api.Features.Auth.Dtos;
 */
 public record LoginRequestDto(
     [Required , MaxLength(50)] string Username,
-    [Required , MaxLength(120)] string Password
+    [Required , MaxLength(128)] string Password
 ) 
 {
     // the generateed Tostring would write the plaintext password into log
