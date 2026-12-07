@@ -157,18 +157,21 @@ public class AuthService : IAuthService
     {
         var account = await AuthenticateAsync(request , ipAddress , device , cancellationToken);
 
-        var profile = new AccountResponseDto (
-            AccountId : account.AccountId,
-            Username : account.Username,
-            Email : account.Email,
-            PhoneNumber : account.PhoneNumber,
-            Role : account.Role,
-            Status : account.Status,
-            CreatedAt : account.CreatedAt,
-            UpdatedAt : account.UpdatedAt
-        );
-
+        var profile = ToProfile(account);
         return new LoginResponseDto(IssuedToken(account) , profile);
+    }
+
+
+    public async Task<AccountResponseDto> GetAccountAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    )
+    {
+        // The token outlives the row : an accoutn deleted after login has no valid session left
+        var account = await m_repository.GetCredentialsByIdAsync(accountId , cancellationToken)
+            ?? throw new ApiException(StatusCodes.Status401Unauthorized , "auth" , "Authentication required");
+
+        return ToProfile(account);
     }
 
 
@@ -202,6 +205,23 @@ public class AuthService : IAuthService
     private static ApiException InvalidCredentials()
     {
         return new ApiException(StatusCodes.Status401Unauthorized , "auth" , "Invalid username or password");
+    }
+
+
+    // The only way an account leaves the service : drops the password hash
+    private static AccountResponseDto ToProfile (AccountCredentials account)
+    {
+        return new AccountResponseDto (
+            AccountId : account.AccountId,
+            Username : account.Username,
+            Email : account.Email,
+            PhoneNumber : account.PhoneNumber,
+            Role : account.Role,
+            Status : account.Status,
+            CreatedAt : account.CreatedAt,
+            UpdatedAt : account.UpdatedAt
+        );
+ 
     }
 
 

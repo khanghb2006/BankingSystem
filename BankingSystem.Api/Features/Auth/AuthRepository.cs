@@ -114,27 +114,22 @@ public class AuthRepository
             ["@username"] = username
         };
 
-        var rows = await m_executor.QueryAsync(
-            "dbo.sp_account_get_credentials" , 
-            parameters,
-            cancellationToken
-        );
+        return await QueryCredentialsAsync(parameters , cancellationToken);    
+    }
 
-        if (rows.Count == 0) return null;
 
-        var row = rows[0];
+    // dbo.sp_account_get_credentials by id : null means the account no longer exists
+    public async Task<AccountCredentials?> GetCredentialsByIdAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId
+        };
 
-        return new AccountCredentials(
-            AccountId : row.Get<long>("account_id"),
-            Username : row.Get<string>("username"),
-            PasswordHash : row.Get<string>("password_hash"),
-            Role : row.Get<string>("role"),
-            Status : row.Get<string>("status"),
-            Email : row.Get<string>("email"),
-            PhoneNumber : row.Get<string>("phone_number"),
-            CreatedAt : row.Get<DateTime>("created_at"),
-            UpdatedAt : row.Get<DateTime?>("updated_at")
-        );
+        return await QueryCredentialsAsync(parameters , cancellationToken);
     }
 
 
@@ -162,6 +157,35 @@ public class AuthRepository
         );
     }
 
+
+    // The proc accepts either key, so both lookups share one cell and one row
+    private async Task<AccountCredentials?> QueryCredentialsAsync (
+        Dictionary<string , object?> parameters,
+        CancellationToken cancellationToken
+    )
+    {
+        var rows = await m_executor.QueryAsync(
+            "dbo.sp_account_get_credentials",
+            parameters,
+            cancellationToken
+        );
+
+        if (rows.Count == 0) return null;
+
+        var row = rows[0];
+
+        return new AccountCredentials(
+            AccountId : row.Get<long>("account_id"),
+            Username : row.Get<string>("username"),
+            PasswordHash : row.Get<string>("password_hash"),
+            Role : row.Get<string>("role"),
+            Status : row.Get<string>("status"),
+            Email : row.Get<string>("email"),
+            PhoneNumber : row.Get<string>("phone_number"),
+            CreatedAt : row.Get<DateTime>("created_at"),
+            UpdatedAt : row.Get<DateTime?>("updated_at")
+        );
+    }
 
     private static AccountResponseDto ToAccount(ResultRow row)
     {

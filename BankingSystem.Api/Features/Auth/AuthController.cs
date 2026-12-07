@@ -1,6 +1,7 @@
 using BankingSystem.Api.Common;
-using BankingSystem.Api.Features.Auth.Dtos;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using BankingSystem.Api.Features.Auth.Dtos;
 
 namespace BankingSystem.Api.Features.Auth;
 
@@ -14,10 +15,12 @@ namespace BankingSystem.Api.Features.Auth;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService m_authService;
+    private readonly ICurrentUser m_currentUser;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService , ICurrentUser currentUser)
     {
         this.m_authService = authService;
+        this.m_currentUser = currentUser;
     }
 
     // POST /api/auth/register
@@ -94,5 +97,15 @@ public class AuthController : ControllerBase
 
         return ApiResponse<LoginResponseDto>.Ok(result , "Login successful");
 
+    }
+
+
+    // GET api/auth/me : the profile of whoever owns the token, never someone else's
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<ApiResponse<AccountResponseDto>> Me (CancellationToken cancellationToken)
+    {
+        var account = await m_authService.GetAccountAsync(m_currentUser.AccountId , cancellationToken);
+        return ApiResponse<AccountResponseDto>.Ok(account);
     }
 }

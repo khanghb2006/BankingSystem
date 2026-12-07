@@ -37,4 +37,10 @@ public interface IAuthService
         string device,
         CancellationToken cancellationToken
     );
+
+
+    Task<AccountResponseDto> GetAccountAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    );
 }
