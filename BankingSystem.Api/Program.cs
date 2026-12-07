@@ -47,6 +47,8 @@ builder.Services.AddScoped<BranchRepository>();
 builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser , CurrentUser>();
 
 
 // Same secret AuthService signs with; failing at startup beats failing on the first request
@@ -117,7 +119,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
-app.UseAuthorization();
+app.UseAuthentication();
 
 app.MapControllers();
 
