@@ -1,8 +1,11 @@
 using System.Net;
+using System.Data;
 using System.Text;
 using System.Text.Json;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -18,6 +21,8 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
 {
     
     private const string LoginUrl = "/api/auth/login";
+
+    private const string MeUrl = "/api/auth/me";
     private const string Purpose = "Register";
 
     private readonly HttpClient m_client;
@@ -373,6 +378,180 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.False(string.IsNullOrEmpty(await LoginForTokenAsync(account.Username , account.Password)));
     }
 
+
+    // ME-01 : no token at all is refused with the standard envelop
+    [Fact] 
+    public async Task Me_WithoutToken_ReturnsUnauthorized()
+    {
+        var response = await GetMeAsync(authorization : null);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-02 : the login token opens the owner's profile, and nothing secret comes with it 
+    [Fact]
+    public async Task Me_WithLoginToken_ReturnsOwnProfileWithoutHash()
+    {
+        var account = await CreateAccountAsync(active : true);
+        var token = await LoginForTokenAsync(account.Username , account.Password);
+
+        var response = await GetMeAsync("Bearer " + token);
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(await m_database.GetPasswordHashAsync(account.AccountId) , text);
+
+        using var body = JsonDocument.Parse(text);
+        Assert.Empty(FindSensitiveKeys(body.RootElement));
+
+        var data = body.RootElement.GetProperty("data");
+        Assert.Equal(account.AccountId , data.GetProperty("accountId").GetInt64());
+        Assert.Equal(account.Username , data.GetProperty("username").GetString());
+    }
+
+
+    // Control for ME-03 to ME-08 : a helper signed token with every value right is accepted
+    [Fact]
+    public async Task Me_SelfSignedValidToken_ReturnsOk()
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var response = await GetMeAsync("Bearer " + SignToken(accountId));
+
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+    }
+
+
+    // ME-03 : changing one character of the payload or the signature breaks the signatures
+    [Theory]
+    [InlineData(1)] // payload
+    [InlineData(2)] // signature
+    public async Task Me_TemperedToken_ReturnsUnauthorized(int segment)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var parts = SignToken(accountId).Split('.');
+
+        // A middle character always carries real bit; the last one of a segment may be padding only
+        var characters = parts[segment].ToCharArray();
+        var middle = characters.Length / 2;
+
+        characters[middle] = characters[middle] == 'A' ? 'B' : 'A';
+        parts[segment] = new string(characters);
+
+        var response = await GetMeAsync("Bearer " + string.Join('.' , parts));
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-04 : a minute past expiry is already refused because ClockSkew is zero
+    // 5 minutes default would accept this token
+    [Fact]
+    public async Task Me_ExpiredToken_ReturnUnauthorized()
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var token = SignToken(accountId , expires : DateTime.UtcNow.AddMinutes(-1));
+
+        var response = await GetMeAsync("Bearer " + token);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-05 : a token signed with any key but the server's refused
+    [Fact]
+    public async Task Me_TokenSginedWithOtherKey_returnsUnauthorized()
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var token = SignToken(accountId , secret : "an-attacker-key-that-is-long-enough-for-hs256");
+
+        var response = await GetMeAsync("Bearer " + token);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-06 : a token issued by or for another system is refused
+    [Theory]
+    [InlineData("OtherIssuer" , null)]
+    [InlineData(null , "OtherAudience")]
+    public async Task Me_TokenWithWrongIssuerOrAudience_ReturnsUnauthorized(string? issuer , string? audience)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var token = SignToken(accountId , issuer : issuer , audience : audience);
+
+        var response = await GetMeAsync("Bearer " + token);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-07 : an unsigned "alg : none" token is refused even when it claims to be Admin
+    [Fact]
+    public async Task Me_UnsignedToken_ReturnsUnauthorized()
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        var header = Base64UrlEncoder.Encode("""{"alg":"none","typ":"JWT"}""");
+
+        // Every claim is valid, so the missing signature is the only thing wrong
+
+        var payload = Base64UrlEncoder.Encode(JsonSerializer.Serialize(new
+        {
+            sub = accountId.ToString(),
+            role = "Admin",
+            iss = m_configuration["Jwt:Issuer"],
+            adu = m_configuration["Jwt:Audience"],
+            exp = DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds()
+        }));
+
+        // The trailing dot stands for the empty signature segment
+        var response = await GetMeAsync($"Bearer {header}.{payload}.");
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    //ME-08 : a malformed Authorization header is refused, never a server error
+    [Theory]
+    [InlineData("{0}")]                  // valid token without the "Bearer" scheme
+    [InlineData("Basic {0}")]            // valid token under the wrong scheme
+    [InlineData("Bearer")]               // scheme without a token
+    [InlineData("Bearer not-a-token")]   // garbage instead of a JWT
+    public async Task Me_MalformedHeader_ReturnsUnauthorized(string headerTemplate)
+    {
+        var accountId = await ApiTestHelpers.RegisterAccountAsync(m_client);
+
+        // The token itself is valid, so the header shape is the only thing wrong
+        var header = string.Format(headerTemplate , SignToken(accountId));
+
+        var response = await GetMeAsync(header);
+
+        await ApiTestHelpers.AssertErrorAsync(response , HttpStatusCode.Unauthorized , 401 , "auth");
+    }
+
+
+    // ME-03 : each token opens only its owner's profile
+    [Fact]
+    public async Task Me_TwoUsers_EachSeeOwnProfile()
+    {
+        var first = await CreateAccountAsync(active : true);
+        var second = await CreateAccountAsync(active : true);
+
+        var firstToken = await LoginForTokenAsync(first.Username , first.Password);
+        var secondToken = await LoginForTokenAsync(second.Username , second.Password);
+
+        Assert.Equal(first.AccountId , await GetMyAccountIdAsync(firstToken));
+        Assert.Equal(second.AccountId , await GetMyAccountIdAsync(secondToken));
+    }
+
+
     // A custome User-Agent per request, so the device column can be checked
     private Task<HttpResponseMessage> LoginAsync(string username , string password , string? userAgent = null)
     {
@@ -394,6 +573,66 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
 
         using var body = await ApiTestHelpers.ReadBodyAsync(response);
         return body.RootElement.GetProperty("data").GetProperty("token").GetString()!;
+    }
+
+
+    // Sends the header value as is, so malformed values reach the server unchanged
+    private Task<HttpResponseMessage> GetMeAsync(string? authorization)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get , MeUrl);
+
+        if (authorization is not null)
+            request.Headers.TryAddWithoutValidation("Authorization" , authorization);
+
+        return m_client.SendAsync(request);
+    }
+
+
+    private async Task<long> GetMyAccountIdAsync(string token) {
+        var response = await GetMeAsync("Bearer " + token);
+        
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+
+        using var body = await ApiTestHelpers.ReadBodyAsync(response);
+
+        return body.RootElement.GetProperty("data").GetProperty("accountId").GetInt64();
+    }
+
+
+    /*
+        Signs the way AuthService does; every argument left null keeps the value the API trust
+        so a test changes exactly one thing
+    */
+    private string SignToken (
+        long accountId,
+        string? secret = null,
+        string? issuer = null,
+        string? audience = null,
+        DateTime? expires = null
+    )
+    {
+        var expiresAt = expires ?? DateTime.UtcNow.AddHours(1);
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret ?? m_configuration["Jwt:Secret"]!));
+
+        var descriptor = new SecurityTokenDescriptor
+        {
+            Issuer = issuer ??m_configuration["Jwt:Issuer"],
+            Audience = audience ?? m_configuration["Jwt:Audience"],
+            Subject = new ClaimsIdentity (new []
+            {
+                new Claim ("sub" , accountId.ToString()),
+                new Claim("role" , "Customer")
+            }),
+
+            // Set explicitly so an expiry in the pass still comes 
+            NotBefore = expiresAt.AddHours(-2),
+            IssuedAt = expiresAt.AddHours(-2),
+            Expires = expiresAt,
+            SigningCredentials = new SigningCredentials(key , SecurityAlgorithms.HmacSha256)
+        };
+
+        return new JsonWebTokenHandler().CreateToken(descriptor);
     }
 
 
