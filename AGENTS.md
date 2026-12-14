@@ -9,15 +9,15 @@
 
 Người dùng **học backend C#** qua project này. Mục tiêu là họ hiểu và tự viết được, không phải agent viết cho xong.
 
-| Quy tắc                        | Chi tiết                                                                                                                                                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Không sửa code của người dùng** | Kể cả refactor hay đổi phong cách (ví dụ đổi constructor): chỉ liệt kê file cần sửa, chỉ chỗ sửa và cách sửa để người dùng tự gõ. Không dùng `git checkout` / `git restore` để hoàn tác vì sẽ mất thay đổi chưa commit của họ. |
-| **Không tự commit** | Agent không chạy `git add`, `git commit`, `git push`, `git reset`, `git rebase`, `git switch`, `git merge`, không mở hay merge PR. Khi xong một bước chỉ gợi ý lệnh (kèm message) trong chat để người dùng tự gõ. Quy trình branch + PR: §5.1. |
-| **Không tự ghi code vào file** | Code mới (C#, SQL) phải **hiện trong chat**, người dùng tự gõ vào file. Agent chỉ ghi trực tiếp khi người dùng yêu cầu rõ ràng cho lần đó. Tài liệu (`.md`) thì được ghi khi được yêu cầu.                                                                   |
-| **Giải thích trước, code sau** | Mỗi đoạn code đi kèm phải clean và abstract: nó làm gì, vì sao viết vậy, thuộc task nào trong `PLAN.md`. Giải thích cú pháp C# mới (record, async/await, nullable, LINQ). Giải thích thêm các hàm kế thừa lạ hoặc những kiểu dữ liệu lạ |
-| **Comment kiểu doanh nghiệp**  | Comment nói _mục đích_ (vì sao), không diễn giải từng dòng. Code sạch, đặt tên rõ ràng, không viết tắt khó hiểu. Viết bằng tiếng anh                                                                                                                         |
-| **Đi đúng thứ tự task**        | Không làm trước task sau. Không thêm thư viện, interface, abstraction "để sau dùng".                                                                                                                                                                         |
-| **Khi review code người dùng** | Chỉ ra lỗi, giải thích nguyên nhân, gợi ý hướng sửa. Để người dùng tự sửa trước khi đưa đáp án.                                                                                                                                                              |
+| Quy tắc                           | Chi tiết                                                                                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Không sửa code của người dùng** | Kể cả refactor hay đổi phong cách (ví dụ đổi constructor): chỉ liệt kê file cần sửa, chỉ chỗ sửa và cách sửa để người dùng tự gõ. Không dùng `git checkout` / `git restore` để hoàn tác vì sẽ mất thay đổi chưa commit của họ.                 |
+| **Không tự commit**               | Agent không chạy `git add`, `git commit`, `git push`, `git reset`, `git rebase`, `git switch`, `git merge`, không mở hay merge PR. Khi xong một bước chỉ gợi ý lệnh (kèm message) trong chat để người dùng tự gõ. Quy trình branch + PR: §5.1. |
+| **Quy tắc viết code**             | Code mới (C#, SQL) thì ghi thẳng vào file với mỗi lần làm chỉ từ 1 - 2 file (lượng diff không quá to) để tôi có thể review được. Tài liệu (`.md`) thì được ghi khi được yêu cầu.                                                               |
+| **Giải thích trước, code sau**    | Mỗi đoạn code đi kèm phải clean và abstract: nó làm gì, vì sao viết vậy, thuộc task nào trong `PLAN.md`. Giải thích cú pháp C# mới (record, async/await, nullable, LINQ). Giải thích thêm các hàm kế thừa lạ hoặc những kiểu dữ liệu lạ        |
+| **Comment kiểu doanh nghiệp**     | Comment nói _mục đích_ (vì sao), không diễn giải từng dòng. Code sạch, đặt tên rõ ràng, không viết tắt khó hiểu. Viết bằng tiếng anh                                                                                                           |
+| **Đi đúng thứ tự task**           | Không làm trước task sau. Không thêm thư viện, interface, abstraction "để sau dùng".                                                                                                                                                           |
+| **Khi review code người dùng**    | Chỉ ra lỗi, giải thích nguyên nhân, gợi ý hướng sửa. Để người dùng tự sửa trước khi đưa đáp án.                                                                                                                                                |
 
 ---
 
@@ -79,15 +79,15 @@ dotnet run --project BankingSystem.Api        # chạy API, mở /swagger
 
 Người dùng đang tập quy trình đi làm: mỗi task một branch, merge vào `master` qua PR trên GitHub (`origin`). Task 1–4 đã làm thẳng trên `master`, giữ nguyên. Agent **hướng dẫn**, người dùng tự gõ lệnh và tự thao tác trên GitHub.
 
-| Bước | Người dùng làm | Agent hỗ trợ |
-| --- | --- | --- |
-| Mở branch | `git switch master` → `git pull` → `git switch -c feat/task-<n>-<tên-ngắn>` | Gợi ý tên branch theo task |
-| Làm task | Commit nhỏ trên branch như §5 bước 1–7 | Như cũ |
-| Đẩy lên | `git push -u origin <branch>` | Nhắc chạy `dotnet test` xanh trước khi push |
-| Viết PR | Mở PR trên GitHub vào `master` | Giải thích từng phần mô tả PR (tóm tắt, thay đổi, cách kiểm chứng, tiêu chí nghiệm thu đã đạt). Người dùng tự viết, agent góp ý. Không viết hộ cả bài |
-| Đọc code (review) | Tự đọc tab *Files changed* | Chỉ cách đọc diff (đi theo luồng Controller → Service → Repository → proc, soi tên tham số, `.Trim()`, dữ liệu nhạy cảm §3.7). Nêu vấn đề như §1 "Khi review", để người dùng tự sửa |
-| Merge | Merge trên GitHub, rồi `git switch master` → `git pull` → `git branch -d <branch>` | Giải thích các kiểu merge (merge commit / squash / rebase) khi được hỏi |
-| Conflict | Tự sửa các đoạn `<<<<<<<` / `=======` / `>>>>>>>`, chạy lại test, commit | Giải thích conflict là gì, đọc từng khối cùng người dùng, chỉ cách giữ cả hai phía cho đúng. Không tự sửa file, không chạy `merge --abort` hay `checkout --theirs/--ours` |
+| Bước              | Người dùng làm                                                                     | Agent hỗ trợ                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mở branch         | `git switch master` → `git pull` → `git switch -c feat/task-<n>-<tên-ngắn>`        | Gợi ý tên branch theo task                                                                                                                                                          |
+| Làm task          | Commit nhỏ trên branch như §5 bước 1–7                                             | Như cũ                                                                                                                                                                              |
+| Đẩy lên           | `git push -u origin <branch>`                                                      | Nhắc chạy `dotnet test` xanh trước khi push                                                                                                                                         |
+| Viết PR           | Mở PR trên GitHub vào `master`                                                     | Giải thích từng phần mô tả PR (tóm tắt, thay đổi, cách kiểm chứng, tiêu chí nghiệm thu đã đạt). Người dùng tự viết, agent góp ý. Không viết hộ cả bài                               |
+| Đọc code (review) | Tự đọc tab _Files changed_                                                         | Chỉ cách đọc diff (đi theo luồng Controller → Service → Repository → proc, soi tên tham số, `.Trim()`, dữ liệu nhạy cảm §3.7). Nêu vấn đề như §1 "Khi review", để người dùng tự sửa |
+| Merge             | Merge trên GitHub, rồi `git switch master` → `git pull` → `git branch -d <branch>` | Giải thích các kiểu merge (merge commit / squash / rebase) khi được hỏi                                                                                                             |
+| Conflict          | Tự sửa các đoạn `<<<<<<<` / `=======` / `>>>>>>>`, chạy lại test, commit           | Giải thích conflict là gì, đọc từng khối cùng người dùng, chỉ cách giữ cả hai phía cho đúng. Không tự sửa file, không chạy `merge --abort` hay `checkout --theirs/--ours`           |
 
 ---
 

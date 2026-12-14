@@ -225,42 +225,8 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
     //Precondion of every case : a fresh account , Active when the full register flow is run
     private async Task<(long AccountId , string Username , string Password)> CreateAccountAsync(bool active , string? password = null)
     {
-        var registerBody = ApiTestHelpers.NewRegisterBody();
-
-        if (password is not null)
-            registerBody["password"] = password;
-
-        string RegisterUrl = "/api/auth/register";
-
-        var response = await m_client.PostAsJsonAsync(RegisterUrl , registerBody);
-        response.EnsureSuccessStatusCode();
-    
-        using var body = await ApiTestHelpers.ReadBodyAsync(response);
-
-        var accountId = body.RootElement.GetProperty("data").GetProperty("accountId").GetInt64();
-
-        if (active)
-        {
-            string OtpUrl = "/api/auth/otp";
-            (await m_client.PostAsJsonAsync(OtpUrl , new {accountId , Purpose}))
-                .EnsureSuccessStatusCode();
-
-            var OtpCode = await m_database.GetLatestUnverifiedOtpCodeAsync(accountId , Purpose);
-
-            string VerifyUrl = "/api/auth/otp/verify";
-            (await m_client.PostAsJsonAsync(VerifyUrl , new {accountId , OtpCode , Purpose}))
-                .EnsureSuccessStatusCode();
-
-            string ActivateUrl = "/api/auth/activate";
-            (await m_client.PostAsJsonAsync(ActivateUrl , new{accountId}))
-                .EnsureSuccessStatusCode();
-        }
-
-        return (
-            accountId,
-            (string) registerBody["username"]!,
-            (string) registerBody["password"]!
-        );
+        return await ApiTestHelpers.CreateAccountAsync(m_client , m_database,
+                                    active , password);
     }
 
 
@@ -555,24 +521,12 @@ public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
     // A custome User-Agent per request, so the device column can be checked
     private Task<HttpResponseMessage> LoginAsync(string username , string password , string? userAgent = null)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post , LoginUrl)
-        {
-            Content = JsonContent.Create(new {username , password})
-        };
-
-        if (userAgent is not null) 
-            request.Headers.TryAddWithoutValidation("User-Agent" , userAgent);
-
-        return m_client.SendAsync(request);
+        return ApiTestHelpers.LoginAsync(m_client , username , password , userAgent);
     } 
 
-    private async Task<string> LoginForTokenAsync(string username , string password)
+    private Task<string> LoginForTokenAsync(string username , string password)
     {
-        var response = await LoginAsync(username , password);
-        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
-
-        using var body = await ApiTestHelpers.ReadBodyAsync(response);
-        return body.RootElement.GetProperty("data").GetProperty("token").GetString()!;
+        return ApiTestHelpers.LoginForTokenAsync(m_client , username , password);
     }
 
 

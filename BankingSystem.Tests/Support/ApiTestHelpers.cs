@@ -50,4 +50,84 @@ internal static class ApiTestHelpers
         Assert.Equal(code , error.GetProperty("code").GetInt32());
         Assert.Equal(domain , error.GetProperty("domain").GetString());
     }
+
+    /* A fresh account for one test; the full register flow runs only
+        when it must be able to log in
+    */
+    public static async Task<(long AccountId , string Username, string Password)> CreateAccountAsync (
+        HttpClient client,
+        TestDatabase database,
+        bool active = true,
+        string? password = null
+    )
+    {
+        const string RegisterUrl = "/api/auth/register";
+        const string Purpose = "Register";
+        var RegisterBody = NewRegisterBody();
+
+        if (password is not null) 
+            RegisterBody["passowrd"] = password;
+
+        var response = await client.PostAsJsonAsync(RegisterUrl , RegisterBody);
+        response.EnsureSuccessStatusCode();
+
+        using var body = await ReadBodyAsync(response);
+        var accountId = body.RootElement.GetProperty("data").GetProperty("accountId").GetInt64();
+
+        if (active)
+        {
+            const string OtpUrl = "/api/auth/otp";
+            (await client.PostAsJsonAsync(OtpUrl , new {accountId , Purpose}))
+                .EnsureSuccessStatusCode();
+
+            var OtpCode = await database.GetLatestUnverifiedOtpCodeAsync(accountId , Purpose);
+
+            
+            const string VerifyUrl = "/api/auth/otp/verify";
+            (await client.PostAsJsonAsync(VerifyUrl , new {accountId , OtpCode , Purpose}))
+                .EnsureSuccessStatusCode();
+
+
+            const string ActivateUrl = "/api/auth/activate";
+            (await client.PostAsJsonAsync(ActivateUrl , new {accountId}))
+                .EnsureSuccessStatusCode();
+        }
+
+        return (accountId , (string) RegisterBody["username"]! , (string) RegisterBody["password"]!);
+    }
+
+
+    // The User-Agent is optional so login history cases can control the device
+    public static Task<HttpResponseMessage> LoginAsync(
+        HttpClient client,
+        string username,
+        string password,
+        string? userAgent = null
+    )
+    {
+        const string LoginUrl = "/api/auth/login";
+        var request = new HttpRequestMessage(HttpMethod.Post , LoginUrl)
+        {
+            Content = JsonContent.Create(new {username , password})
+        };
+
+        if (userAgent is not null)
+            request.Headers.TryAddWithoutValidation("User-Agent" , userAgent);
+
+        return client.SendAsync(request);
+    }
+
+
+    // For cases that need to be signed in before the behaviour under test
+    public static async Task<string> LoginForTokenAsync(
+        HttpClient client , string username , string password
+    )
+    {
+        var response = await LoginAsync(client , username , password);
+        Assert.Equal(HttpStatusCode.OK , response.StatusCode);
+
+        using var body = await ReadBodyAsync(response);
+
+        return body.RootElement.GetProperty("data").GetProperty("token").GetString()!;
+    }
 }

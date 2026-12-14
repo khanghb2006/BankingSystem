@@ -108,4 +108,44 @@ public class AuthController : ControllerBase
         var account = await m_authService.GetAccountAsync(m_currentUser.AccountId , cancellationToken);
         return ApiResponse<AccountResponseDto>.Ok(account);
     }
+
+
+    // POST api/auth/password/change: the account always comes from the token
+    //      never from the body
+
+    [Authorize]
+    [HttpPost("password/change")]
+    public async Task<ApiResponse<PasswordUpdatedResponseDto>> ChangePassword (
+        ChangePasswordRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await m_authService.ChangePasswordAsync(
+            m_currentUser.AccountId,
+            request,
+            cancellationToken
+        );
+
+        return ApiResponse<PasswordUpdatedResponseDto>.Ok (
+            result,
+            "Password changed successfully"
+        );
+    }
+
+
+    // POST api/auth/password/reset : public because the caller has forgotten their password.
+    //      The verified OTP code in the body takes the place of the token
+    [HttpPost("password/reset")]
+    public async Task<ApiResponse<PasswordUpdatedResponseDto>> ResetPassword (
+        ResetPasswordRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await m_authService.ResetPasswordAsync(request , cancellationToken);
+
+        return ApiResponse<PasswordUpdatedResponseDto>.Ok(
+            result,
+            "Password reset successfully"
+        );
+    }
 }

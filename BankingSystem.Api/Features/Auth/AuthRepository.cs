@@ -200,6 +200,65 @@ public class AuthRepository
             UpdatedAt: row.Get<DateTime?>("updated_at"));
     }
 
+
+    // dbo.sp_account_change_password : both values are hashes never plaintex
+    public async Task <PasswordUpdatedResponseDto> ChangePasswordAsync (
+        long accountId,
+        string currentPasswordHash,
+        string newPasswordHash,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@old_password"] = currentPasswordHash,
+            ["@new_password"] = newPasswordHash
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_account_change_password",
+            parameters,
+            cancellationToken
+        );
+
+        var row = rows[0];
+
+        return new PasswordUpdatedResponseDto (
+            AccountId : row.Get<long>("account_id"),
+            UpdatedAt : row.Get<DateTime>("updated_at")
+        );
+    }
+
+    // dbo.sp_account_reset_password : the proc itself checks that the code was verified
+    public async Task<PasswordUpdatedResponseDto> ResetPasswordAsync (
+        long accountId,
+        string otpCode,
+        string newPasswordHash,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@otp_code"] = otpCode,
+            ["@new_password"] = newPasswordHash
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_account_reset_password",
+            parameters,
+            cancellationToken
+        );
+
+        var row = rows[0];
+
+        return new PasswordUpdatedResponseDto (
+            AccountId : row.Get<long>("account_id"),
+            UpdatedAt : row.Get<DateTime>("updated_at")
+        );
+    }
+
     private static IssuedOtp ToIssuedOtp(ResultRow row)
     {
         return new IssuedOtp(

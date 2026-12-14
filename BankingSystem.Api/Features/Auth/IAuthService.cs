@@ -43,4 +43,18 @@ public interface IAuthService
         long accountId,
         CancellationToken cancellationToken
     );
+
+
+    Task<PasswordUpdatedResponseDto> ChangePasswordAsync (
+        long accountId,
+        ChangePasswordRequestDto request,
+        CancellationToken cancellationToken
+    );
+
+
+    // Public: ownership is proven by the verified OTP code, not by a token
+    Task<PasswordUpdatedResponseDto> ResetPasswordAsync (
+        ResetPasswordRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

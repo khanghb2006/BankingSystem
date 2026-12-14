@@ -229,7 +229,7 @@ Backend tra số `THROW` của proc trong bảng này (khớp dải đầu tiên
 | POST | `/activate` | `sp_account_activate` | - | `{accountId}` | `AccountView` |
 | POST | `/login` | `sp_account_login` (+ PasswordHasher + JWT + `sp_login_history_create`) | - | `{username,password}` | `{token,account:AccountView}` |
 | POST | `/password/change` | `sp_account_change_password` | C/E/A | `{oldPassword,newPassword}` | `{accountId,updatedAt}` |
-| POST | `/password/reset` | `sp_account_reset_password` | - | `{accountId,newPassword}` (sau khi verify OTP `PasswordReset`) | `{accountId,updatedAt}` |
+| POST | `/password/reset` | `sp_account_reset_password` | - | `{accountId,otpCode,newPassword}` (sau khi verify OTP `PasswordReset`; `otpCode` là mã đã verify) | `{accountId,updatedAt}` |
 | GET | `/me` | — (đọc JWT + `vw_Account`) | C/E/A | — | `AccountView` |
 | PUT | `/me/image` | `sp_account_change_image` | C/E/A | `{imageUrl}` | `{accountId,imageUrl,updatedAt}` |
 
