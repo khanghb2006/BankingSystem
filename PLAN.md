@@ -153,8 +153,8 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 - Đặt lại mật khẩu sau khi xác thực OTP `PasswordReset` → đăng nhập được bằng mật khẩu mới.
 - Đặt lại khi chưa xác thực OTP → bị từ chối.
 
-- [ ] Cài đặt → viết test → xanh.
-- [ ] Commit: `feat(auth): change and reset password`
+- [x] Cài đặt → viết test → xanh.
+- [x] Commit: `feat(auth): change and reset password`
 
 ### Task 6: Hồ sơ khách hàng (UC-04, UC-05)
 
@@ -442,6 +442,8 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 - `docker compose up` chạy cả API và SQL Server; sau `deploy.ps1 -Docker -Seed`, `GET /api/branches` qua cổng 8080 → `200`.
 - Secret truyền qua biến môi trường, không nằm trong image.
 - CI chạy build → dựng DB → test → docker build, xanh trên `master`.
+
+> Phần CI build → dựng DB → test được kéo lên làm sau Task 5 (branch `chore/ci`) để mọi PR được kiểm tra tự động. Docker và bước `docker build` vẫn thuộc Task 22.
 
 - [ ] Viết Dockerfile + cập nhật compose → kiểm tay.
 - [ ] Viết workflow CI → push → xanh.
