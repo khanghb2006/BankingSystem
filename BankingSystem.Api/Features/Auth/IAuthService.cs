@@ -43,4 +43,11 @@ public interface IAuthService
         long accountId,
         CancellationToken cancellationToken
     );
+
+
+    Task<PasswordUpdatedResponseDto> ChangePasswordAsync (
+        long accountId,
+        ChangePasswordRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

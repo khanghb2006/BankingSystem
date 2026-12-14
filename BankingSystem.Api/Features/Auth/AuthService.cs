@@ -175,6 +175,40 @@ public class AuthService : IAuthService
     }
 
 
+    public async Task<PasswordUpdatedResponseDto> ChangePasswordAsync (
+        long accountId,
+        ChangePasswordRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var account = await m_repository.GetCredentialsByIdAsync(accountId , cancellationToken)
+            ?? throw new ApiException(StatusCodes.Status401Unauthorized , "auth" , "Authentication required");
+
+        // Salted hashes can only be checked here
+
+        var verification = m_passwordHasher.VerifyHashedPassword (
+            account.Username,
+            account.PasswordHash,
+            request.OldPassword
+        );
+
+        if (verification == PasswordVerificationResult.Failed)
+            throw new ApiException(StatusCodes.Status409Conflict , "account" , "Old password is incorrect");
+
+        if (request.NewPassword == request.OldPassword)
+            throw new ApiException(StatusCodes.Status409Conflict , "account" , "Old password must differ from old password");
+
+        var newPasswordHash = m_passwordHasher.HashPassword(account.Username , request.NewPassword);
+
+        return await m_repository.ChangePasswordAsync(
+            accountId,
+            account.PasswordHash,
+            newPasswordHash,
+            cancellationToken
+        );
+    }
+
+
     // Sign the identity so later request can be trusted without a server side session
     private string IssuedToken(AccountCredentials account)
     {
