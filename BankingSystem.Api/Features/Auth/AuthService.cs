@@ -196,7 +196,7 @@ public class AuthService : IAuthService
             throw new ApiException(StatusCodes.Status409Conflict , "account" , "Old password is incorrect");
 
         if (request.NewPassword == request.OldPassword)
-            throw new ApiException(StatusCodes.Status409Conflict , "account" , "Old password must differ from old password");
+            throw new ApiException(StatusCodes.Status409Conflict , "account" , "New password must differ from old password");
 
         var newPasswordHash = m_passwordHasher.HashPassword(account.Username , request.NewPassword);
 
