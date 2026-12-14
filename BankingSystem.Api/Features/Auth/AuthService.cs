@@ -209,6 +209,24 @@ public class AuthService : IAuthService
     }
 
 
+    public async Task<PasswordUpdatedResponseDto> ResetPasswordAsync (
+        ResetPasswordRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        // The hasher never reads its user argument, so no account lookup is needed here:
+        // the proc alone decides whether the account and the code are acceptable
+        var newPasswordHash = m_passwordHasher.HashPassword(string.Empty , request.NewPassword);
+
+        return await m_repository.ResetPasswordAsync(
+            request.AccountId,
+            request.OtpCode,
+            newPasswordHash,
+            cancellationToken
+        );
+    }
+
+
     // Sign the identity so later request can be trusted without a server side session
     private string IssuedToken(AccountCredentials account)
     {
