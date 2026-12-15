@@ -55,11 +55,11 @@ BEGIN
             
             -- Validate Account Role
             IF dbo.fn_account_validate_role(@account_id, 'Customer') = 0
-                THROW 72001, 'Invalid account role. Account must be a Customer.', 1;
+                THROW 72001, 'Account role must be Customer.', 1;
 
             -- Validate Account Status
             IF dbo.fn_account_validate_status(@account_id, 'Active') = 0
-                THROW 72002, 'Invalid account status. Account must be Active.', 1;
+                THROW 72002, 'Account status must be Active.', 1;
 
             -- Validate Customer Profile Existence
             IF dbo.fn_customer_validate_exists(@account_id) = 1
@@ -71,7 +71,7 @@ BEGIN
 
             -- Validate Customer's Citizen ID
             IF dbo.fn_customer_validate_citizen_id(@citizen_id) = 1
-                THROW 72005, 'Invalid citizen_id. Citizen ID already exists.', 1;
+                THROW 72005, 'Citizen ID already exists.', 1;
 
             -- Generate new customer_id using sequence
             DECLARE @customer_id NCHAR(10) = 'CIF' + 
