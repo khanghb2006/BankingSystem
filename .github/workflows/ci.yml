@@ -1,0 +1,52 @@
+name: CI
+
+# Every change headed for master must build, deploy to an empty database and pass the tests
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # Pinned: the SQL tools below are installed from the repository of this Ubuntu version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      # Throwaway password of the container that lives only for this run (see docker-compose.yml)
+      ConnectionStrings__BankingSystem: "Server=localhost,1433;Database=BankingSystem;User Id=sa;Password=BankSys_2026!;TrustServerCertificate=True"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build -warnaserror
+
+      - name: Install sqlcmd
+        run: |
+          curl -sSL -o packages-microsoft-prod.deb https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb
+          sudo dpkg -i packages-microsoft-prod.deb
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18
+          echo "/opt/mssql-tools18/bin" >> "$GITHUB_PATH"
+
+      - name: Start SQL Server
+        run: docker compose up -d
+
+      - name: Deploy database
+        shell: pwsh
+        run: ./database/deploy.ps1 -Docker -Seed
+
+      - name: Test
+        run: |
+          # A fresh signing key per run, so no JWT secret is ever stored in the repository
+          export Jwt__Secret=$(openssl rand -hex 32)
+          dotnet test --no-build
