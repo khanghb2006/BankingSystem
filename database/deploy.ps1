@@ -130,7 +130,7 @@ Get-ChildItem "$src\view\*.sql" | Sort-Object FullName |
 # --- 5. Procedures (can views + validate functions; -Recurse, bo qua utils) --
 foreach ($m in $modules) {
     Get-ChildItem "$src\$m" -Recurse -Filter *.sql -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -notlike '*\utils\*' } |
+        Where-Object { $_.FullName -notmatch '[\\/]utils[\\/]' } |
         Sort-Object FullName |
         ForEach-Object { Invoke-SqlFile $_.FullName }
 }
