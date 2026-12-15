@@ -160,7 +160,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 
 **Kết quả:** Khách hàng quản lý hồ sơ của mình; nhân viên tra cứu khách hàng.
 
-**Phạm vi:** `Features/Users`. **Dữ liệu:** `sp_create_customer_profile`, `sp_customer_get_profile`, `sp_customer_update_profile`, `sp_customer_search`, `sp_customer_get_summary`, `sp_customer_assign_branch`, `sp_account_change_image`.
+**Phạm vi:** `Features/Users`. **Dữ liệu:** `sp_create_customer_profile`, `sp_customer_get_profile`, `sp_customer_update_profile`, `sp_customer_search`, `sp_customer_get_summary`, `sp_account_change_image`.
 
 **Interfaces:**
 - Produces: `IUserService` có khả năng "lấy mã khách hàng (CIF) của tài khoản đang đăng nhập". Accounts, Transactions, Loans, Savings dùng nó để biết người gọi là khách hàng nào.
@@ -178,13 +178,14 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 
 **Kết quả:** Admin tuyển nhân viên vào hệ thống và quản lý chức vụ, trạng thái, chi nhánh.
 
-**Phạm vi:** `Features/Users`. **Dữ liệu:** `sp_admin_create_employee_account`, `sp_employee_create_profile`, `sp_employee_get_profile`, `sp_employee_update_profile`, `sp_employee_update_position`, `sp_employee_update_status`, `sp_employee_assign_branch`, `sp_employee_search`.
+**Phạm vi:** `Features/Users`. **Dữ liệu:** `sp_admin_create_employee_account`, `sp_employee_create_profile`, `sp_employee_get_profile`, `sp_employee_update_profile`, `sp_employee_update_position`, `sp_employee_update_status`, `sp_employee_assign_branch`, `sp_employee_search`, `sp_customer_assign_branch` (chuyển từ Task 6: proc cần mã nhân viên đang thao tác).
 
 **Tiêu chí nghiệm thu:**
 - Admin tạo tài khoản + hồ sơ nhân viên → nhân viên đăng nhập được với vai trò `Employee`.
 - Đổi chức vụ (vd `Teller` → `Loan Officer`), trạng thái, chi nhánh → phản ánh đúng khi xem lại.
 - Khách hàng hoặc nhân viên gọi các thao tác quản lý → `403`.
 - Nhân viên xem và sửa hồ sơ của chính mình.
+- Nhân viên chuyển khách hàng sang chi nhánh khác → phản ánh đúng khi xem lại.
 
 - [ ] Cài đặt → viết test → xanh.
 - [ ] Commit: `feat(users): employee management`

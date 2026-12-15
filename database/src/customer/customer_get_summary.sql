@@ -33,8 +33,8 @@ BEGIN
         SELECT
             C.customer_id,
             C.full_name,
-            A.email,
-            A.phone_number,
+            dbo.fn_mask_email(A.email) as masked_email,
+            dbo.fn_mask_phone_number(A.phone_number) as masked_phone_number,
             
             -- Number of banking accounts
             (

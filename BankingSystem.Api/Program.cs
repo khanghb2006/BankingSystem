@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using BankingSystem.Api.Common;
 using Microsoft.IdentityModel.Tokens;
 using BankingSystem.Api.Features.Auth;
+using BankingSystem.Api.Features.Users;
 using BankingSystem.Api.Features.Branches;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
@@ -49,6 +50,8 @@ builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser , CurrentUser>();
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<IUserService , UserService>();
 
 
 // Same secret AuthService signs with; failing at startup beats failing on the first request
@@ -96,7 +99,19 @@ builder.Services
                 await context.Response.WriteAsJsonAsync(
                     ApiResponse<object>.Fail("Authentication required" , error)
                 );
-            }  
+            },
+
+            // Signed in but the role is not allowed : envelope instead of an empty 403
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+                var error = new ApiError (StatusCodes.Status403Forbidden , "auth");
+
+                await context.Response.WriteAsJsonAsync (
+                    ApiResponse<object>.Fail("You do not have permisssion to perform this action" , error)
+                );  
+            }
         };
 
     });

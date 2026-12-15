@@ -85,19 +85,9 @@ BEGIN
         COMMIT TRANSACTION;
 
         -- Return the updated customer profile
-        SELECT 
-            customer_id,
-            account_id,
-            branch_id,
-            full_name,
-            dob,
-            gender,
-            citizen_id,
-            address, 
-            created_at,
-            updated_at,
+        SELECT *,
             'Customer profile updated successfully.' AS MESSAGE
-        FROM Customer
+        FROM vw_CustomerDetails
         WHERE account_id = @account_id;
         
     END TRY

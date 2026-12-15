@@ -1,0 +1,368 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BankingSystem.Tests;
+
+// Integration tests for the customer profile endpoints (Task 6), based on docs/test/profile.md
+public class UserTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private const string CustomersUrl = "/api/customers";
+    private const string SeededBranchId = "BR00000001";
+
+    // Marks a field that must be left out of the body instead of being sent empty
+    private const string Missing = "<missing>";
+
+    private readonly HttpClient m_client;
+    private readonly TestDatabase m_database;
+
+    public UserTests(WebApplicationFactory<Program> factory)
+    {
+        this.m_client = factory.CreateClient();
+
+        var connectionString = factory.Services.GetRequiredService<IConfiguration>()
+            .GetConnectionString("BankingSystem")
+            ?? throw new InvalidOperationException("Missing connection string");
+
+        this.m_database = new TestDatabase(connectionString);
+    }
+
+
+    // Precondition of every case: a fresh Active customer account that is already signed in
+    private async Task<(long AccountId, string Token)> CreateCustomerAccountAsync()
+    {
+        var account = await ApiTestHelpers.CreateAccountAsync(m_client, m_database);
+        var token = await ApiTestHelpers.LoginForTokenAsync(m_client, account.Username, account.Password);
+
+        return (account.AccountId, token);
+    }
+
+
+    // The database keeps data between runs, so a citizen id must never repeat
+    private static string RandomDigits(int length)
+    {
+        var digits = new char[length];
+
+        for (var i = 0; i < length; i++)
+            digits[i] = (char)('0' + Random.Shared.Next(10));
+
+        return new string(digits);
+    }
+
+
+    // A valid body, so each case changes only the field under test
+    private static Dictionary<string, object?> NewProfileBody()
+    {
+        return new Dictionary<string, object?>
+        {
+            ["fullName"] = "Nguyen Van An",
+            ["dob"] = "1990-05-17",
+            ["gender"] = "Male",
+            ["citizenId"] = RandomDigits(12),
+            ["address"] = "12 Le Loi, District 1",
+            ["branchId"] = SeededBranchId
+        };
+    }
+
+
+    // Sends the text as is, so missing fields and broken JSON can reach the server
+    private Task<HttpResponseMessage> PostRawAsync(string? token, string json)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, CustomersUrl)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        };
+
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        return m_client.SendAsync(request);
+    }
+
+
+    private Task<HttpResponseMessage> CreateProfileAsync(string? token, Dictionary<string, object?> body)
+    {
+        return PostRawAsync(token, JsonSerializer.Serialize(body));
+    }
+
+
+    private Task AssertValidationErrorAsync(HttpResponseMessage response)
+    {
+        return ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.BadRequest, 400, "validation");
+    }
+
+
+    // CUS-01 , CUS-02 : the whole profile comes back, with every sensitive value masked
+    [Fact]
+    public async Task Create_ValidRequest_ReturnsMaskedProfile()
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var text = await response.Content.ReadAsStringAsync();
+        using var json = JsonDocument.Parse(text);
+        var data = json.RootElement.GetProperty("data");
+
+        // An exact list of keys also proves the raw citizen id, email and phone are not returned
+        Assert.Equal(
+            new[]
+            {
+                "customerId", "accountId", "username", "maskedEmail", "maskedPhoneNumber", "fullName",
+                "dob", "gender", "maskedCitizenId", "address", "branchId", "createdAt", "updatedAt"
+            },
+            data.EnumerateObject().Select(p => p.Name));
+
+        var customerId = data.GetProperty("customerId").GetString()!;
+        Assert.StartsWith("CIF", customerId);
+        Assert.Equal(customerId.Trim(), customerId);
+
+        Assert.Equal(account.AccountId, data.GetProperty("accountId").GetInt64());
+        Assert.Equal(SeededBranchId, data.GetProperty("branchId").GetString());
+        Assert.Equal("1990-05-17", data.GetProperty("dob").GetString());
+
+        var citizenId = (string)body["citizenId"]!;
+        var maskedCitizenId = data.GetProperty("maskedCitizenId").GetString()!;
+        Assert.NotEqual(citizenId, maskedCitizenId);
+        Assert.Contains("*", maskedCitizenId);
+        Assert.DoesNotContain(citizenId, text);
+
+        // Timestamps are ISO-8601 without an offset. updatedAt is set already because the column defaults to now
+        Assert.DoesNotContain("+", data.GetProperty("createdAt").GetString()!);
+        Assert.DoesNotContain("+", data.GetProperty("updatedAt").GetString()!);
+
+        Assert.Equal(1, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-03 : today is the last accepted birth date (CUS-15 is the first refused one)
+    [Fact]
+    public async Task Create_DateOfBirthToday_Returns200()
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+        body["dob"] = DateTime.Today.ToString("yyyy-MM-dd");
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+
+    // CUS-04 : the longest accepted value of each limited field, and the shortest citizen id
+    [Theory]
+    [InlineData("fullName", 100)]
+    [InlineData("address", 255)]
+    [InlineData("citizenId", 9)]
+    [InlineData("citizenId", 20)]
+    public async Task Create_ValueAtLimit_Returns200(string field, int length)
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+        body[field] = field == "citizenId" ? RandomDigits(length) : new string('a', length);
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+
+    // CUS-05 : one profile per account
+    [Fact]
+    public async Task Create_SecondTime_Returns409()
+    {
+        var account = await CreateCustomerAccountAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await CreateProfileAsync(account.Token, NewProfileBody())).StatusCode);
+
+        var second = await CreateProfileAsync(account.Token, NewProfileBody());
+
+        await ApiTestHelpers.AssertErrorAsync(second, HttpStatusCode.Conflict, 72003, "customer");
+        Assert.Equal(1, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-06 : the citizen id identifies one person, so a second account cannot reuse it
+    [Fact]
+    public async Task Create_DuplicateCitizenId_Returns409()
+    {
+        var first = await CreateCustomerAccountAsync();
+        var second = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+
+        Assert.Equal(HttpStatusCode.OK, (await CreateProfileAsync(first.Token, body)).StatusCode);
+
+        var response = await CreateProfileAsync(second.Token, body);
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.Conflict, 72005, "customer");
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(second.AccountId));
+    }
+
+
+    // CUS-07
+    [Fact]
+    public async Task Create_UnknownBranch_Returns404()
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+        body["branchId"] = "BR99999999";
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.NotFound, 72004, "customer");
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-08 : the token outlives the status, so the procedure is the one that refuses
+    [Fact]
+    public async Task Create_AccountLockedAfterLogin_Returns409()
+    {
+        var account = await CreateCustomerAccountAsync();
+        await m_database.SetAccountStatusAsync(account.AccountId, "Locked");
+
+        var response = await CreateProfileAsync(account.Token, NewProfileBody());
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.Conflict, 72002, "customer");
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-09
+    [Fact]
+    public async Task Create_WithoutToken_Returns401()
+    {
+        var response = await CreateProfileAsync(null, NewProfileBody());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+
+    // CUS-10 : only customers own a customer profile, staff are refused with the standard envelope
+    [Fact]
+    public async Task Create_AsEmployee_Returns403()
+    {
+        var account = await ApiTestHelpers.CreateAccountAsync(m_client, m_database);
+        await m_database.SetAccountRoleAsync(account.AccountId, "Employee");
+
+        // The role travels inside the token, so sign in after the change
+        var token = await ApiTestHelpers.LoginForTokenAsync(m_client, account.Username, account.Password);
+
+        var response = await CreateProfileAsync(token, NewProfileBody());
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.Forbidden, 403, "auth");
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-11 : the account always comes from the token, never from the body
+    [Fact]
+    public async Task Create_BodyCarriesOtherAccountId_ProfileBelongsToTokenOwner()
+    {
+        var owner = await CreateCustomerAccountAsync();
+        var other = await ApiTestHelpers.CreateAccountAsync(m_client, m_database);
+        var body = NewProfileBody();
+        body["accountId"] = other.AccountId;
+
+        var response = await CreateProfileAsync(owner.Token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        Assert.Equal(owner.AccountId, json.RootElement.GetProperty("data").GetProperty("accountId").GetInt64());
+
+        Assert.Equal(1, await m_database.CountCustomerProfilesAsync(owner.AccountId));
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(other.AccountId));
+    }
+
+
+    // CUS-12 , CUS-13 , CUS-14 , CUS-16 , CUS-18
+    [Theory]
+    [InlineData("fullName", Missing)]
+    [InlineData("fullName", "")]
+    [InlineData("fullName", "   ")]
+    [InlineData("dob", Missing)]
+    [InlineData("dob", "not-a-date")]
+    [InlineData("dob", "1990-02-30")]
+    [InlineData("gender", Missing)]
+    [InlineData("gender", "Robot")]
+    [InlineData("gender", "male")]
+    [InlineData("citizenId", Missing)]
+    [InlineData("citizenId", "12345678")]
+    [InlineData("citizenId", "123456789012345678901")]
+    [InlineData("citizenId", "12345abc9")]
+    [InlineData("address", Missing)]
+    [InlineData("address", "")]
+    [InlineData("branchId", Missing)]
+    [InlineData("branchId", "")]
+    public async Task Create_InvalidField_Returns400(string field, string value)
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+
+        if (value == Missing)
+            body.Remove(field);
+        else
+            body[field] = value;
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        await AssertValidationErrorAsync(response);
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-15 : the range cannot be written as an attribute, so the service checks it
+    [Fact]
+    public async Task Create_FutureDateOfBirth_Returns400()
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+        body["dob"] = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        await AssertValidationErrorAsync(response);
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-17 : one character over the column size
+    [Theory]
+    [InlineData("fullName", 101)]
+    [InlineData("address", 256)]
+    [InlineData("branchId", 11)]
+    public async Task Create_ValueTooLong_Returns400(string field, int length)
+    {
+        var account = await CreateCustomerAccountAsync();
+        var body = NewProfileBody();
+        body[field] = new string('a', length);
+
+        var response = await CreateProfileAsync(account.Token, body);
+
+        await AssertValidationErrorAsync(response);
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+
+
+    // CUS-19 : an empty or broken body is a client error, never a 500
+    [Theory]
+    [InlineData("")]
+    [InlineData("{")]
+    public async Task Create_UnreadableBody_Returns400(string json)
+    {
+        var account = await CreateCustomerAccountAsync();
+
+        var response = await PostRawAsync(account.Token, json);
+
+        await AssertValidationErrorAsync(response);
+        Assert.Equal(0, await m_database.CountCustomerProfilesAsync(account.AccountId));
+    }
+}

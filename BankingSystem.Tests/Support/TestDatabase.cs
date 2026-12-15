@@ -138,6 +138,34 @@ public class TestDatabase
     }
 
 
+    // Admin creates employee accounts only in task 7, until then the role is changed directly
+    public async Task SetAccountRoleAsync(long accountId , string role)
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand (
+            "UPDATE Account SET role = @role WHERE account_id = @accountId",
+            connection
+        );
+
+        command.Parameters.AddWithValue("@accountId" , accountId);
+        command.Parameters.AddWithValue("@role" , role);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+    // Proves a refused request left no profile behind
+    public async Task<int> CountCustomerProfilesAsync(long accountId)
+    {
+        return await ScalarAsync<int> (
+            "SELECT COUNT(*) FROM Customer WHERE account_id = @accountId",
+            accountId
+        );
+    }
+
+
     public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);
