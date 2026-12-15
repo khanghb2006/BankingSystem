@@ -87,19 +87,10 @@ BEGIN
                 THROW 72006, 'Failed to create customer profile.', 1;
         COMMIT TRANSACTION;
 
-        -- Return the newly created customer profile
-        SELECT 
-            customer_id,
-            account_id,
-            branch_id,
-            full_name,
-            dob,
-            gender,
-            citizen_id,
-            address,
-            created_at,
+        -- Return the masked profile so the raw citizen ID never leaves the database
+        SELECT *,
             'Customer profile created successfully.' AS message
-        FROM Customer
+        FROM vw_CustomerDetails
         WHERE customer_id = @customer_id;
         
     END TRY
