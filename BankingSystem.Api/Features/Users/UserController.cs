@@ -43,4 +43,35 @@ public class UserController : ControllerBase
             profile, "Customer profile created"
         );
     }
+
+
+    // GET api/customers/me : the profile of whoever owns the token, never someone else's 
+    [Authorize(Roles = "Customer")]
+    [HttpGet("me")]
+    public async Task<ApiResponse<CustomerResponseDto>> GetMyProfile (
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_userService.GetProfileAsync(
+            m_currentUser.AccountId , cancellationToken
+        );
+
+        return ApiResponse<CustomerResponseDto>.Ok(profile);
+    }
+
+
+    // PUT api/customers/me : partial update of the token owner's own profile
+    [Authorize(Roles = "Customer")]
+    [HttpPut("me")]
+    public async Task<ApiResponse<CustomerResponseDto>> UpdateMyProfile (
+        [FromBody] UpdateCustomerRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_userService
+            .UpdateProfileAsync(m_currentUser.AccountId , request , cancellationToken);
+
+
+        return ApiResponse<CustomerResponseDto>.Ok(profile);
+    }
 }

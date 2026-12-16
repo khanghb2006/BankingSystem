@@ -91,11 +91,11 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`.
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| PRF-01 | Khách hàng đã có hồ sơ | `200`, cùng 13 key như CUS-01, dữ liệu khớp lúc tạo; không có email, số điện thoại, CCCD gốc | ★ | [ ] |
-| PRF-02 | Khách hàng chưa tạo hồ sơ | `404`, domain `customer` | ★ | [ ] |
-| PRF-03 | Không token | `401` | ★ | [ ] |
-| PRF-04 | Token `Employee` | `403` | ★ | [ ] |
-| PRF-05 | Hai khách hàng, mỗi người gọi bằng token của mình | Mỗi người chỉ thấy hồ sơ của mình | ★ | [ ] |
+| PRF-01 | Khách hàng đã có hồ sơ | `200`, cùng 13 key như CUS-01, dữ liệu khớp lúc tạo; không có email, số điện thoại, CCCD gốc | ★ | [x] |
+| PRF-02 | Khách hàng chưa tạo hồ sơ | `404`, domain `customer` | ★ | [x] |
+| PRF-03 | Không token | `401` | ★ | [x] |
+| PRF-04 | Token `Employee` | `403` | ★ | [x] |
+| PRF-05 | Hai khách hàng, mỗi người gọi bằng token của mình | Mỗi người chỉ thấy hồ sơ của mình | ★ | [x] |
 
 ## 5. Sửa hồ sơ — `PUT /api/customers/me`
 
@@ -103,16 +103,16 @@ Trường tuỳ chọn: `fullName`, `dob`, `gender`, `address`. Không gửi = g
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| UPD-01 | Chỉ gửi `address` mới | `200`; `address` đổi, các trường khác giữ nguyên, `updatedAt` mới hơn | ★ | [ ] |
-| UPD-02 | Gửi đủ bốn trường | `200`, cả bốn đổi | ○ | [ ] |
-| UPD-03 | Sau UPD-01, `GET /me` | Thấy giá trị mới | ★ | [ ] |
-| UPD-04 | Body `{}` | `409`, `76004` / `customer` | ○ | [ ] |
-| UPD-05 | Chưa có hồ sơ | `404`, `76003` / `customer` | ★ | [ ] |
-| UPD-06 | Body nhét `citizenId`, `branchId`, `customerId`, `accountId` | `200`, bốn giá trị này **không đổi** (đọc lại từ DB) | ★ | [ ] |
-| UPD-07 | `gender` sai; `dob` ngày mai; `fullName` rỗng; `address` 256 ký tự | `400`, domain `validation`; dữ liệu không đổi | ★ | [ ] |
-| UPD-08 | Không token | `401` | ★ | [ ] |
-| UPD-09 | Token `Employee` | `403` | ★ | [ ] |
-| UPD-10 | A sửa hồ sơ của mình | Hồ sơ của B không đổi | ★ | [ ] |
+| UPD-01 | Chỉ gửi `address` mới | `200`; `address` đổi, các trường khác giữ nguyên, `updatedAt` mới hơn | ★ | [x] |
+| UPD-02 | Gửi đủ bốn trường | `200`, cả bốn đổi | ○ | [x] |
+| UPD-03 | Sau UPD-01, `GET /me` | Thấy giá trị mới | ★ | [x] |
+| UPD-04 | Body `{}` | `409`, `76004` / `customer` | ○ | [x] |
+| UPD-05 | Chưa có hồ sơ | `404`, `76003` / `customer` | ★ | [x] |
+| UPD-06 | Body nhét `citizenId`, `branchId`, `customerId`, `accountId` | `200`, bốn giá trị này **không đổi** (đọc lại từ DB) | ★ | [x] |
+| UPD-07 | `gender` sai; `dob` ngày mai; `fullName` rỗng; `address` 256 ký tự | `400`, domain `validation`; dữ liệu không đổi | ★ | [x] |
+| UPD-08 | Không token | `401` | ★ | [x] |
+| UPD-09 | Token `Employee` | `403` | ★ | [x] |
+| UPD-10 | A sửa hồ sơ của mình | Hồ sơ của B không đổi | ★ | [x] |
 
 ## 6. Tìm khách hàng — `GET /api/customers?citizenId=&fullName=`
 

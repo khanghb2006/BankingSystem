@@ -27,4 +27,39 @@ public class UserService : IUserService
 
         return await m_repository.CreateProfileAsync(accountId , request , cancellationToken);
     }
+
+
+    public async Task<CustomerResponseDto> GetProfileAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    )
+    {
+        // The proc returns no row (instead of an error) before profile is created
+        return await m_repository.GetProfileAsync (accountId, cancellationToken)
+            ?? throw new ApiException(
+                StatusCodes.Status404NotFound ,
+                "customer" , "Customer profile does not exist"
+            );
+    }
+
+
+    public async Task<CustomerResponseDto> UpdateProfileAsync (
+        long accountId,
+        UpdateCustomerRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        // Same rule as creation but the date is optional here
+        if (request.Dob is not null && 
+            request.Dob.Value > DateOnly.FromDateTime(DateTime.Today))
+                throw new ApiException(
+                    StatusCodes.Status400BadRequest,
+                    "validation",
+                    "Date of birth cannot be in the future"
+                );
+
+        return await m_repository.UpdateProfileAsync(
+            accountId , request , cancellationToken
+        );
+    }
 }
