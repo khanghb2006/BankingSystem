@@ -1,4 +1,5 @@
 using System.Data;
+using System.Formats.Asn1;
 using BankingSystem.Api.Data;
 using BankingSystem.Api.Features.Users.Dtos;
 
@@ -38,6 +39,55 @@ public class UserRepository
 
         var rows = await m_executor.QueryAsync(
             "dbo.sp_create_customer_profile",
+            parameter,
+            cancellationToken
+        );
+
+        return ToCustomer(rows[0]);
+    }
+
+
+    // dbo.sp_customer_get_profile : no rows means the account has not created profile yet
+    public async Task<CustomerResponseDto?> GetProfileAsync (
+        long accountId , 
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId  
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_customer_get_profile",
+            parameters,
+            cancellationToken
+        );
+
+        if (rows.Count == 0) return null;
+
+        return ToCustomer(rows[0]);
+    }
+
+
+    // dbo.sp_customer_update_profile : null parameter means keep the current value
+    public async Task <CustomerResponseDto> UpdateProfileAsync (
+        long accountId,
+        UpdateCustomerRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameter = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@full_name"] = request.Fullname,
+            ["@dob"] = request.Dob?.ToDateTime(TimeOnly.MinValue),
+            ["@gender"] = request.Gender,
+            ["@address"] = request.Address  
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_customer_update_profile",
             parameter,
             cancellationToken
         );

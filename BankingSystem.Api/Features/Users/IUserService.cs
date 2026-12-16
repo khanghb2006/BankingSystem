@@ -12,4 +12,16 @@ public interface IUserService
         CreateCustomerRequestDto request,
         CancellationToken cancellationToken
     );
+
+    Task<CustomerResponseDto> GetProfileAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    );
+
+
+    Task<CustomerResponseDto> UpdateProfileAsync (
+        long accountId,
+        UpdateCustomerRequestDto request,
+        CancellationToken cancellationToken
+    );
 }
