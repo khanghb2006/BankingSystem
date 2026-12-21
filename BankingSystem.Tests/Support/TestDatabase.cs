@@ -25,6 +25,14 @@ public class TestDatabase
         );
     }
 
+    public async Task<string> GetPhoneNumberAsync(long accountId)
+    {
+        return await ScalarAsync<string> (
+            "SELECT phone_number FROM Account WHERE account_id = @accountId",
+            accountId
+        );
+    }
+
     public async Task<string> GetAccountStatusAsync(long accountId)
     {
         return await ScalarAsync<string> (

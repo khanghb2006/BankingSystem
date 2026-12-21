@@ -852,7 +852,7 @@ public class UserTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Search_PercentSign_MatchesEveryCustomer()
     {
-        var customer = await CreateSearchableCustomerAsync();
+        await CreateSearchableCustomerAsync();
         var staffToken = await CreateStaffTokenAsync("Employee");
 
         var response = await SearchAsync(staffToken, "fullName=%25");
@@ -973,5 +973,106 @@ public class UserTests : IClassFixture<WebApplicationFactory<Program>>
             .Select(item => item.GetProperty("customerId").GetString());
 
         Assert.Equal(new[] { created["a"], created["b"], created["c"] }, ids);
+    }
+
+
+    // 7. Customer overview : GET /api/customers/{customerId}/summary
+
+    private Task<HttpResponseMessage> GetOverviewAsync(string? token, string customerId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, $"{CustomersUrl}/{customerId}/summary");
+
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        return m_client.SendAsync(request);
+    }
+
+
+    // SUM-01 : a new customer has no banking account and no card yet
+    [Fact]
+    public async Task Overview_NewCustomer_ReturnsZeroCounts()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await GetOverviewAsync(staffToken, customer.CustomerId);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var data = json.RootElement.GetProperty("data");
+
+        Assert.Equal(
+            new[] { "customerId", "fullName", "maskedEmail", "maskedPhoneNumber", "numberOfBankingAccounts", "numberOfCards" },
+            data.EnumerateObject().Select(p => p.Name));
+
+        Assert.Equal(customer.CustomerId, data.GetProperty("customerId").GetString());
+        Assert.Equal(0, data.GetProperty("numberOfBankingAccounts").GetInt32());
+        Assert.Equal(0, data.GetProperty("numberOfCards").GetInt32());
+    }
+
+
+    // SUM-02 : the proc throws 74000 and the handler turns the word "Invalid" into 404
+    [Fact]
+    public async Task Overview_UnknownCustomer_Returns404()
+    {
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await GetOverviewAsync(staffToken, "CIF9999999");
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.NotFound, 74000, "customer");
+    }
+
+
+    // SUM-03 : the overview is a staff view, even a customer's own id is refused
+    [Fact]
+    public async Task Overview_AsCustomer_Returns403()
+    {
+        var self = await CreateCustomerWithProfileAsync();
+        using var profile = await ReadMyProfileAsync(self.Token);
+        var ownId = profile.RootElement.GetProperty("data").GetProperty("customerId").GetString()!;
+        var otherId = (await CreateSearchableCustomerAsync()).CustomerId;
+
+        foreach (var customerId in new[] { ownId, otherId })
+        {
+            var response = await GetOverviewAsync(self.Token, customerId);
+
+            await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.Forbidden, 403, "auth");
+        }
+    }
+
+
+    // SUM-04
+    [Fact]
+    public async Task Overview_WithoutToken_Returns401()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+
+        var response = await GetOverviewAsync(null, customer.CustomerId);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+
+    // SUM-05 : the raw email and phone come from the database, so they are compared with what is stored
+    [Fact]
+    public async Task Overview_Response_DoesNotContainRawEmailOrPhone()
+    {
+        var account = await ApiTestHelpers.CreateAccountAsync(m_client, m_database);
+        var token = await ApiTestHelpers.LoginForTokenAsync(m_client, account.Username, account.Password);
+
+        var created = await CreateProfileAsync(token, NewProfileBody());
+        created.EnsureSuccessStatusCode();
+
+        using var createdJson = await ApiTestHelpers.ReadBodyAsync(created);
+        var customerId = createdJson.RootElement.GetProperty("data").GetProperty("customerId").GetString()!;
+
+        var staffToken = await CreateStaffTokenAsync("Employee");
+        var response = await GetOverviewAsync(staffToken, customerId);
+        var text = await response.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain($"{account.Username}@example.com", text);
+        Assert.DoesNotContain(await m_database.GetPhoneNumberAsync(account.AccountId), text);
     }
 }

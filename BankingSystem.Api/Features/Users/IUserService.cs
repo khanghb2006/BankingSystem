@@ -31,4 +31,9 @@ public interface IUserService
         string? fullName,
         CancellationToken cancellationToken
     );
+
+    Task<CustomerOverviewResponseDto> GetOverviewAsync (
+        string customerId,
+        CancellationToken cancellationToken
+    );
 }

@@ -99,4 +99,21 @@ public class UserController : ControllerBase
             Pagination.Slice(customers , page , size)
         );
     }
+
+
+    //GET api/customers/ {customerId}/summary
+    [Authorize(Roles = "Employee,Admin")]
+    [HttpGet("{customerId}/summary")]
+    public async Task<ApiResponse<CustomerOverviewResponseDto>> GetOverview (
+        [MaxLength(10)] string customerId,
+        CancellationToken cancellationToken
+    )
+    {
+        var overview = await m_userService.GetOverviewAsync (
+            customerId , cancellationToken
+        );
+
+        return ApiResponse<CustomerOverviewResponseDto>.Ok(overview);
+
+    }
 }

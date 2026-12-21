@@ -124,6 +124,36 @@ public class UserRepository
     }
 
 
+    // dbo.sp_customer_get_summary
+    public async Task<CustomerOverviewResponseDto> GetOveviewAsync (
+        string customerId,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@customer_id"] = customerId
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_customer_get_summary",
+            parameters,
+            cancellationToken
+        );
+
+        var row = rows[0];
+
+        return new CustomerOverviewResponseDto (
+            CustomerId : row.Get<string>("customer_id").Trim(),
+            FullName: row.Get<string>("full_name"),
+            MaskedEmail: row.Get<string>("masked_email"),
+            MaskedPhoneNumber: row.Get<string>("masked_phone_number"),
+            NumberOfBankingAccounts: row.Get<int>("number_of_banking_accounts"),
+            NumberOfCards: row.Get<int>("number_of_cards")
+        );
+    }
+
+
     private static CustomerSummaryResponseDto ToCustomerSummary (ResultRow row)
     {
         return new CustomerSummaryResponseDto (

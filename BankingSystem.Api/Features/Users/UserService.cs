@@ -86,4 +86,15 @@ public class UserService : IUserService
 
         return await m_repository.SearchAsync(citizenId , fullName, cancellationToken);
     }
+
+
+    public async Task<CustomerOverviewResponseDto> GetOverviewAsync (
+        string customerId,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.GetOveviewAsync (
+            customerId , cancellationToken
+        );
+    }
 }
