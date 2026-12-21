@@ -702,11 +702,12 @@ public class UserTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
 
-    // A customer whose name holds a random marker, so a search finds only this customer
-    private async Task<(string CustomerId, string CitizenId, string Marker)> CreateSearchableCustomerAsync()
+    // A customer whose name holds a random marker, so a search finds only this customer.
+    // A caller may pass its own marker to give several customers a shared prefix
+    private async Task<(string CustomerId, string CitizenId, string Marker)> CreateSearchableCustomerAsync(string? marker = null)
     {
         var account = await CreateCustomerAccountAsync();
-        var marker = Guid.NewGuid().ToString("N")[..10];
+        marker ??= Guid.NewGuid().ToString("N")[..10];
         var body = NewProfileBody();
         body["fullName"] = $"Nguyen {marker}";
 
@@ -838,5 +839,139 @@ public class UserTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(item.GetProperty("customerId").GetString()!.Trim(), item.GetProperty("customerId").GetString());
         Assert.DoesNotContain(customer.CitizenId, text);
+    }
+
+
+    private static int TotalCount(HttpResponseMessage response)
+    {
+        return int.Parse(response.Headers.GetValues("X-Total-Count").Single());
+    }
+
+
+    // SRC-09 : known limit, the proc does not escape LIKE wildcards, so "%" matches everyone
+    [Fact]
+    public async Task Search_PercentSign_MatchesEveryCustomer()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, "fullName=%25");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        // The seed already holds customers, so "everyone" is more than the one just created
+        Assert.True(TotalCount(response) > 1);
+    }
+
+
+    // SRC-10 : the citizen id is an exact match, a prefix finds nobody
+    [Fact]
+    public async Task Search_PartOfCitizenId_ReturnsEmptyList()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"citizenId={customer.CitizenId[..5]}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        Assert.Equal(0, json.RootElement.GetProperty("data").GetArrayLength());
+    }
+
+
+    // SRC-11 : both criteria must hold at once
+    [Fact]
+    public async Task Search_BothCriteria_AreCombinedWithAnd()
+    {
+        var first = await CreateSearchableCustomerAsync();
+        var second = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var sameCustomer = await SearchAsync(staffToken, $"citizenId={first.CitizenId}&fullName={first.Marker}");
+        var mixedCustomers = await SearchAsync(staffToken, $"citizenId={first.CitizenId}&fullName={second.Marker}");
+
+        Assert.Equal(1, TotalCount(sameCustomer));
+        Assert.Equal(0, TotalCount(mixedCustomers));
+    }
+
+
+    // SRC-12 : the stored marker is lower case, the search sends it in upper case
+    [Fact]
+    public async Task Search_FullNameInDifferentCase_StillMatches()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"fullName={customer.Marker.ToUpperInvariant()}");
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var data = json.RootElement.GetProperty("data");
+
+        Assert.Equal(1, data.GetArrayLength());
+        Assert.Equal(customer.CustomerId, data[0].GetProperty("customerId").GetString());
+    }
+
+
+    // SRC-13 : a blank value counts as not sent, otherwise "" would match every customer
+    [Theory]
+    [InlineData("fullName=")]
+    [InlineData("fullName=%20%20%20")]
+    [InlineData("citizenId=&fullName=%20")]
+    public async Task Search_BlankCriteria_Returns400(string query)
+    {
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, query);
+
+        await AssertValidationErrorAsync(response);
+    }
+
+
+    // SRC-14 : the total counts every match while data holds one page
+    [Fact]
+    public async Task Search_WithPaging_ReturnsPagesAndTotalCount()
+    {
+        var prefix = Guid.NewGuid().ToString("N")[..8];
+
+        for (var i = 0; i < 3; i++)
+            await CreateSearchableCustomerAsync($"{prefix}{i}");
+
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var expectedPageSizes = new[] { 2, 1, 0 };
+
+        for (var page = 0; page < expectedPageSizes.Length; page++)
+        {
+            var response = await SearchAsync(staffToken, $"fullName={prefix}&size=2&page={page}");
+
+            Assert.Equal(3, TotalCount(response));
+
+            using var json = await ApiTestHelpers.ReadBodyAsync(response);
+            Assert.Equal(expectedPageSizes[page], json.RootElement.GetProperty("data").GetArrayLength());
+        }
+    }
+
+
+    // SRC-15 : the proc sorts by name, so the order does not depend on who was created first
+    [Fact]
+    public async Task Search_Results_AreSortedByFullName()
+    {
+        var prefix = Guid.NewGuid().ToString("N")[..8];
+        var created = new Dictionary<string, string>();
+
+        // Created in reverse order on purpose
+        foreach (var suffix in new[] { "c", "b", "a" })
+            created[suffix] = (await CreateSearchableCustomerAsync($"{prefix}{suffix}")).CustomerId;
+
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"fullName={prefix}");
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var ids = json.RootElement.GetProperty("data").EnumerateArray()
+            .Select(item => item.GetProperty("customerId").GetString());
+
+        Assert.Equal(new[] { created["a"], created["b"], created["c"] }, ids);
     }
 }
