@@ -677,4 +677,166 @@ public class UserTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(second.Body["address"], json.RootElement.GetProperty("data").GetProperty("address").GetString());
     }
+
+
+    // 6. Search customers : GET /api/customers?citizenId=&fullName=
+
+    private Task<HttpResponseMessage> SearchAsync(string? token, string query)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, $"{CustomersUrl}?{query}");
+
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        return m_client.SendAsync(request);
+    }
+
+
+    // The role travels inside the token, so the account signs in after its role changed
+    private async Task<string> CreateStaffTokenAsync(string role)
+    {
+        var account = await ApiTestHelpers.CreateAccountAsync(m_client, m_database);
+        await m_database.SetAccountRoleAsync(account.AccountId, role);
+
+        return await ApiTestHelpers.LoginForTokenAsync(m_client, account.Username, account.Password);
+    }
+
+
+    // A customer whose name holds a random marker, so a search finds only this customer
+    private async Task<(string CustomerId, string CitizenId, string Marker)> CreateSearchableCustomerAsync()
+    {
+        var account = await CreateCustomerAccountAsync();
+        var marker = Guid.NewGuid().ToString("N")[..10];
+        var body = NewProfileBody();
+        body["fullName"] = $"Nguyen {marker}";
+
+        var response = await CreateProfileAsync(account.Token, body);
+        response.EnsureSuccessStatusCode();
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var customerId = json.RootElement.GetProperty("data").GetProperty("customerId").GetString()!;
+
+        return (customerId, (string)body["citizenId"]!, marker);
+    }
+
+
+    // SRC-01 : the citizen id is matched exactly
+    [Fact]
+    public async Task Search_ByCitizenId_ReturnsThatCustomer()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"citizenId={customer.CitizenId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var data = json.RootElement.GetProperty("data");
+
+        Assert.Equal(1, data.GetArrayLength());
+        Assert.Equal(customer.CustomerId, data[0].GetProperty("customerId").GetString());
+    }
+
+
+    // SRC-02 : a part of the name is enough
+    [Fact]
+    public async Task Search_ByPartOfFullName_ReturnsThatCustomer()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"fullName={customer.Marker}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        var data = json.RootElement.GetProperty("data");
+
+        Assert.Equal(1, data.GetArrayLength());
+        Assert.Equal(customer.CustomerId, data[0].GetProperty("customerId").GetString());
+    }
+
+
+    // SRC-03 : nobody matches is a normal answer, not an error
+    [Fact]
+    public async Task Search_NoMatch_ReturnsEmptyList()
+    {
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"fullName=NoSuch{Guid.NewGuid():N}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = await ApiTestHelpers.ReadBodyAsync(response);
+        Assert.Equal(0, json.RootElement.GetProperty("data").GetArrayLength());
+    }
+
+
+    // SRC-04 : the service refuses it before the proc would answer 409
+    [Fact]
+    public async Task Search_WithoutCriteria_Returns400()
+    {
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, "");
+
+        await AssertValidationErrorAsync(response);
+    }
+
+
+    // SRC-05 : lookup is a staff tool, customers are refused with the standard envelope
+    [Fact]
+    public async Task Search_AsCustomer_Returns403()
+    {
+        var customer = await CreateCustomerAccountAsync();
+
+        var response = await SearchAsync(customer.Token, "fullName=Nguyen");
+
+        await ApiTestHelpers.AssertErrorAsync(response, HttpStatusCode.Forbidden, 403, "auth");
+    }
+
+
+    // SRC-06
+    [Fact]
+    public async Task Search_WithoutToken_Returns401()
+    {
+        var response = await SearchAsync(null, "fullName=Nguyen");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+
+    // SRC-07
+    [Fact]
+    public async Task Search_AsAdmin_Returns200()
+    {
+        var adminToken = await CreateStaffTokenAsync("Admin");
+
+        var response = await SearchAsync(adminToken, $"fullName=NoSuch{Guid.NewGuid():N}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+
+    // SRC-08 : an exact list of keys also proves the raw citizen id, email and phone are not returned
+    [Fact]
+    public async Task Search_Result_HasOnlyMaskedSummaryFields()
+    {
+        var customer = await CreateSearchableCustomerAsync();
+        var staffToken = await CreateStaffTokenAsync("Employee");
+
+        var response = await SearchAsync(staffToken, $"citizenId={customer.CitizenId}");
+        var text = await response.Content.ReadAsStringAsync();
+
+        using var json = JsonDocument.Parse(text);
+        var item = json.RootElement.GetProperty("data")[0];
+
+        Assert.Equal(
+            new[] { "customerId", "fullName", "maskedEmail", "maskedPhoneNumber", "branchId", "createdAt", "status" },
+            item.EnumerateObject().Select(p => p.Name));
+
+        Assert.Equal(item.GetProperty("customerId").GetString()!.Trim(), item.GetProperty("customerId").GetString());
+        Assert.DoesNotContain(customer.CitizenId, text);
+    }
 }

@@ -96,6 +96,50 @@ public class UserRepository
     }
 
 
+    // dbo.sp_customer_search : both parameters are optional
+    public async Task<List<CustomerSummaryResponseDto>> SearchAsync(
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@citizen_id"] = citizenId,
+            ["@full_name"] = fullName
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_customer_search",
+            parameters,
+            cancellationToken
+        );
+
+        var customers = new List<CustomerSummaryResponseDto>();
+
+        foreach (var row in rows)
+            customers.Add(ToCustomerSummary(row));
+
+        return customers;
+    }
+
+
+    private static CustomerSummaryResponseDto ToCustomerSummary (ResultRow row)
+    {
+        return new CustomerSummaryResponseDto (
+            CustomerId: row.Get<string>("customer_id").Trim(),
+            FullName: row.Get<string>("full_name"),
+            MaskedEmail: row.Get<string>("masked_email"),
+            MaskedPhoneNumber: row.Get<string>("masked_phone_number"),
+            BranchId: row.Get<string>("branch_id").Trim(),
+            CreatedAt: row.Get<DateTime>("created_at"),
+            Status: row.Get<string>("status").Trim()
+        );    
+
+    }
+
+
+
     // Shared by create, get and update
     private static CustomerResponseDto ToCustomer(ResultRow row)
     {

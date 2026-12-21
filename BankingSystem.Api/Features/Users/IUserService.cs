@@ -24,4 +24,11 @@ public interface IUserService
         UpdateCustomerRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<List<CustomerSummaryResponseDto>> SearchAsync (
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    );
 }

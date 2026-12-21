@@ -45,7 +45,7 @@ Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `
 | Đổi ảnh đại diện | IMG-01 |
 | Email, số điện thoại, CCCD trả về dạng đã che | CUS-02, PRF-01, SRC-08, SUM-05 |
 | Khách hàng gọi tổng quan của khách hàng khác → `403` | SUM-03 |
-| Nhân viên tìm theo CCCD hoặc họ tên → thấy kết quả | SRC-01, SRC-02 |
+| Nhân viên tìm theo CCCD hoặc họ tên → thấy kết quả | SRC-01, SRC-02, SRC-10 → SRC-12 |
 | Khách hàng gọi tìm kiếm → `403` | SRC-05 |
 | Đổi id sang tài nguyên người khác → không ảnh hưởng *(Review Focus 2)* | CUS-11, PRF-05, UPD-10 |
 
@@ -116,7 +116,7 @@ Trường tuỳ chọn: `fullName`, `dob`, `gender`, `address`. Không gửi = g
 
 ## 6. Tìm khách hàng — `GET /api/customers?citizenId=&fullName=`
 
-Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên để tìm.
+Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên để tìm. Query nhận thêm `page` (mặc định `0`) và `size` (mặc định `20`, tối đa `100`); tổng số kết quả nằm ở header `X-Total-Count`. Vai trò được phép: `Employee`, `Admin`.
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
@@ -129,6 +129,12 @@ Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên
 | SRC-07 | Token `Admin` | `200` | ○ | [ ] |
 | SRC-08 | Mỗi kết quả | Đúng các key `customerId`, `fullName`, `maskedEmail`, `maskedPhoneNumber`, `branchId`, `createdAt`, `status`; không có CCCD, email, số điện thoại gốc | ★ | [ ] |
 | SRC-09 | `fullName` = `%` | ⚠ Trả mọi khách hàng (proc không escape ký tự `LIKE`, xem "Cần chốt" 4) | ◇ | [ ] |
+| SRC-10 | `citizenId` chỉ là 5 chữ số đầu của CCCD có thật | `200`, `data` rỗng (CCCD khớp chính xác, không khớp một phần) | ○ | [ ] |
+| SRC-11 | Gửi cả `citizenId` và `fullName` của cùng một khách hàng; rồi `citizenId` của A với `fullName` của B | Ca đầu `200`, đúng 1 kết quả; ca sau `200`, `data` rỗng (hai tiêu chí là AND) | ○ | [ ] |
+| SRC-12 | `fullName` viết thường hoàn toàn so với tên đã tạo | `200`, vẫn thấy khách hàng (không phân biệt hoa thường) | ○ | [ ] |
+| SRC-13 | `fullName=` rỗng; `fullName=   ` toàn khoảng trắng; không có `citizenId` | `400`, domain `validation` (coi như không gửi tiêu chí, xem "Cần chốt" 3) | ★ | [ ] |
+| SRC-14 | Tạo 3 khách hàng cùng tiền tố tên ngẫu nhiên; tìm theo tiền tố đó với `size=2` | `page=0` có 2 kết quả, `page=1` có 1 kết quả, `page=2` rỗng; header `X-Total-Count` luôn là `3` | ○ | [ ] |
+| SRC-15 | Kết quả được sắp theo `fullName` tăng dần (do proc `ORDER BY`) | Thứ tự trong `data` đúng theo tên | ◇ | [ ] |
 
 ## 7. Tổng quan khách hàng — `GET /api/customers/{customerId}/summary`
 
@@ -163,4 +169,4 @@ Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên
 - Hai request tạo hồ sơ chạy song song cho cùng một tài khoản: có thể chạm ràng buộc `UQ_Customer_Account` thay vì `72003`. Ghi nhận, xử lý khi có bài test đồng thời (Task 11).
 - Chuyển chi nhánh cho khách hàng (`sp_customer_assign_branch`): dời sang Task 7.
 - `GET /api/customers/statistics`: thuộc Task 20.
-- Phân trang kết quả tìm kiếm: PLAN Task 6 không yêu cầu.
+- Phân trang kết quả tìm kiếm chỉ test ở mức cơ bản (SRC-14). `Pagination.Slice` đã được dùng cho `/api/branches`, không test lại các biên `page` âm hay `size` lớn.

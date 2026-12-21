@@ -62,4 +62,28 @@ public class UserService : IUserService
             accountId , request , cancellationToken
         );
     }
+
+
+    public async Task<List<CustomerSummaryResponseDto>> SearchAsync (
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    )
+    {
+        // Blank text means "not provided" : the proc only checks NULL
+        citizenId = string.IsNullOrWhiteSpace(citizenId)
+            ? null : citizenId.Trim();
+
+        fullName = string.IsNullOrWhiteSpace(fullName)
+            ? null : fullName.Trim();
+
+        if (citizenId is null && fullName is null)
+            throw new ApiException (
+                StatusCodes.Status400BadRequest,
+                "validation",
+                "Provide citizendId or fullName"
+            );
+
+        return await m_repository.SearchAsync(citizenId , fullName, cancellationToken);
+    }
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using BankingSystem.Api.Common;
 using BankingSystem.Api.Features.Users.Dtos;
@@ -73,5 +74,29 @@ public class UserController : ControllerBase
 
 
         return ApiResponse<CustomerResponseDto>.Ok(profile);
+    }
+
+
+    // GET api/customer?citizendId=&fullName=&page=&size=&
+    [Authorize(Roles = "Employee , Admin")]
+    [HttpGet]
+    public async Task<ApiResponse<List<CustomerSummaryResponseDto>>> Search (
+        [FromQuery , MaxLength(20)] string? citizenId,
+        [FromQuery] string? fullName,
+        [FromQuery] int page = 0,
+        [FromQuery] int size = Pagination.DefaultPageSize,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var customers = await m_userService.SearchAsync (
+            citizenId, fullName, cancellationToken
+        );
+
+        // The total counts every match not only the current page
+        Response.Headers["X-Total-Count"] = customers.Count.ToString();
+
+        return ApiResponse<List<CustomerSummaryResponseDto>>.Ok (
+            Pagination.Slice(customers , page , size)
+        );
     }
 }

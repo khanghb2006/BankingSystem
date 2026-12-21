@@ -148,6 +148,16 @@ EXEC dbo.sp_employee_create_profile
     @position = N'Teller';
 
 /**
+    4b. Admin Seed - the first admin; registration can never create one,
+        so every later Admin/Employee is granted by this account
+*/
+INSERT INTO Account
+    (username, email, phone_number, password_hash, role, created_at, status)
+VALUES
+    ('admin', 'admin@bank.local', '0900000000', 'hashed_password_here',
+        'Admin', GETDATE(), 'Active');
+
+/**
     5. Bank Account Seed - test sp_bank_account_create + sp_bank_transaction_deposit
 */
 -- Create bank account for Khang
