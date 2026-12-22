@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using BankingSystem.Api.Features.Auth.Dtos;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace BankingSystem.Api.Features.Auth;
 
@@ -223,6 +224,18 @@ public class AuthService : IAuthService
             request.OtpCode,
             newPasswordHash,
             cancellationToken
+        );
+    }
+
+
+    public async Task<ImageUpdatedResponseDto> ChangeImageAsync (
+        long accountId,
+        ChangeImageRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.ChangeImageAsync(
+            accountId , request.ImageUrl , cancellationToken
         );
     }
 

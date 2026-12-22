@@ -259,6 +259,34 @@ public class AuthRepository
         );
     }
 
+    // dob.sp_account_change_image : the proc reject accounts that are not Active
+    public async Task<ImageUpdatedResponseDto> ChangeImageAsync (
+        long accountId,
+        string imageUrl,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@image_url"] = imageUrl
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_account_change_image",
+            parameters,
+            cancellationToken
+        );
+
+        var row = rows[0];
+
+        return new ImageUpdatedResponseDto (
+            AccountId : row.Get<long>("account_id"),
+            ImageUrl : row.Get<string>("image_url"),
+            UpdatedAt : row.Get<DateTime>("updated_at")
+        );
+    }
+
     private static IssuedOtp ToIssuedOtp(ResultRow row)
     {
         return new IssuedOtp(

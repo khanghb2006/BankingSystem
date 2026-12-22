@@ -57,4 +57,11 @@ public interface IAuthService
         ResetPasswordRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<ImageUpdatedResponseDto> ChangeImageAsync (
+        long accountId,
+        ChangeImageRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

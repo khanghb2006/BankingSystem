@@ -148,4 +148,25 @@ public class AuthController : ControllerBase
             "Password reset successfully"
         );
     }
+
+
+    // PUT api/auth/me/image
+    [Authorize]
+    [HttpPut("me/image")]
+    public async Task<ApiResponse<ImageUpdatedResponseDto>> ChangeImage (
+        ChangeImageRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await m_authService.ChangeImageAsync (
+            m_currentUser.AccountId,
+            request,
+            cancellationToken
+        );
+
+        return ApiResponse<ImageUpdatedResponseDto>.Ok(
+            result, "Image updated successfully"
+        );
+
+    }
 }
