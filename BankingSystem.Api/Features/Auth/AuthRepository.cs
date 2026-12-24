@@ -1,5 +1,6 @@
 using BankingSystem.Api.Data;
 using BankingSystem.Api.Features.Auth.Dtos;
+using BankingSystem.Api.Features.Users;
 
 namespace BankingSystem.Api.Features.Auth;
 /*
@@ -285,6 +286,34 @@ public class AuthRepository
             ImageUrl : row.Get<string>("image_url"),
             UpdatedAt : row.Get<DateTime>("updated_at")
         );
+    }
+
+
+    // dbo.sp_admin_create_employee_account
+    public async Task<AccountResponseDto> CreateEmployeeAccountAsync (
+        string username,
+        string email,
+        string phoneNumber,
+        string passwordHash,
+        CancellationToken cancellationToken
+    )
+    {
+        
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@username"] = username,
+            ["@email"] = email,
+            ["@phone_number"] = phoneNumber,
+            ["@password"] = passwordHash  
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_admin_create_employee_account",
+            parameters,
+            cancellationToken
+        );
+
+        return ToAccount(rows[0]);
     }
 
     private static IssuedOtp ToIssuedOtp(ResultRow row)

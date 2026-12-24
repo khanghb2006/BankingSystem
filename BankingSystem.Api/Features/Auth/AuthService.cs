@@ -240,6 +240,25 @@ public class AuthService : IAuthService
     }
 
 
+    public async Task<AccountResponseDto> CreateEmployeeAccountAsync (
+        RegisterRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var passwordHash = m_passwordHasher.HashPassword (
+            request.Username , request.Password
+        );
+
+        return await m_repository.CreateEmployeeAccountAsync (
+            request.Username,
+            request.Email,
+            request.PhoneNumber,
+            passwordHash,
+            cancellationToken
+        );
+    }
+
+
     // Sign the identity so later request can be trusted without a server side session
     private string IssuedToken(AccountCredentials account)
     {
