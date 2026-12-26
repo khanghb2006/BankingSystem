@@ -19,7 +19,7 @@ Khách đã kích hoạt tạo hồ sơ một lần và nhận mã khách hàng 
 | `BankingSystem.Api/Features/Users/UserRepository.cs` | `CreateProfileAsync`, `ToCustomer` |
 | `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `CreateProfileAsync`: chặn `dob` tương lai |
 | `BankingSystem.Api/Features/Users/UserController.cs` | `POST /api/customers` |
-| `BankingSystem.Tests/Features/Users/UserTests.cs` | Test CUS-xx |
+| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test CUS-xx |
 
 ## Không được sửa
 

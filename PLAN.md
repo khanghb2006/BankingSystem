@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10, ASP.NET Core Web API (controllers), ADO.NET (`Microsoft.Data.SqlClient`), SQL Server, JWT Bearer, xUnit + `Microsoft.AspNetCore.Mvc.Testing`, Docker Compose.
 
-**Spec:** [`docs/SRS/01_SRS.md`](docs/SRS/01_SRS.md) (yêu cầu, use case) · [`docs/system_design.md`](docs/system_design.md) (kiến trúc) · [`docs/api_contract.md`](docs/api_contract.md) (định dạng, endpoint, mã lỗi) · [`docs/pipeline.md`](docs/pipeline.md) (luồng, Definition of Done).
+**Spec:** [`docs/requirements/SRS.md`](docs/requirements/SRS.md) (yêu cầu, use case) · [`docs/architecture/system_design.md`](docs/architecture/system_design.md) (kiến trúc) · [`docs/api/api_contract.md`](docs/api/api_contract.md) (định dạng, endpoint, mã lỗi) · [`docs/architecture/pipeline.md`](docs/architecture/pipeline.md) (luồng, Definition of Done).
 
 ## Global Constraints
 
@@ -47,7 +47,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 | **M6 — Mở rộng quy mô** | Nhiều bản API chạy sau load balancer; thông báo đi qua message queue | 23–24 |
 | **M7 — Middleware pipeline** | Đủ 6 middleware: truy vết, log, header bảo mật, CORS, JWT, giới hạn tốc độ | 25–28 (+ Task 4, 21) |
 
-**Vòng làm chuẩn cho mỗi task** (chi tiết: [`docs/pipeline.md`](docs/pipeline.md) §3): cài đặt Repository → Service → Controller → viết test theo tiêu chí nghiệm thu → `deploy.ps1 -Seed` + `dotnet test` xanh → kiểm Definition of Done → commit.
+**Vòng làm chuẩn cho mỗi task** (chi tiết: [`docs/architecture/pipeline.md`](docs/architecture/pipeline.md) §3): cài đặt Repository → Service → Controller → viết test theo tiêu chí nghiệm thu → `deploy.ps1 -Seed` + `dotnet test` xanh → kiểm Definition of Done → commit.
 
 ---
 
@@ -492,7 +492,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 - Giới hạn đã biết: queue giao ít nhất một lần nên hiếm khi trùng thông báo; ghi vào system_design §10.
 
 - [ ] Thêm RabbitMQ vào compose; cài đặt → viết test → xanh.
-- [ ] Ghi giới hạn vào `docs/system_design.md` §10.
+- [ ] Ghi giới hạn vào `docs/architecture/system_design.md` §10.
 - [ ] Commit: `feat(notifications): publish notifications through message queue`
 
 ---
@@ -510,7 +510,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 | 5 | JWT Authentication | có sẵn | Task 4 |
 | 6 | Rate limiting | có sẵn | Task 21 |
 
-**Thứ tự đăng ký trong `Program.cs`** (sai thứ tự là lỗi, xem [`docs/pipeline.md`](docs/pipeline.md) §1):
+**Thứ tự đăng ký trong `Program.cs`** (sai thứ tự là lỗi, xem [`docs/architecture/pipeline.md`](docs/architecture/pipeline.md) §1):
 
 `Correlation ID` → `Request logging` → `UseExceptionHandler` → `Security headers` → `UseHttpsRedirection` → `CORS` → `Rate limiting` → `Authentication` → `Authorization` → `MapControllers`
 

@@ -18,7 +18,7 @@ Khách xem hồ sơ của chính mình.
 | `BankingSystem.Api/Features/Users/UserRepository.cs` | `GetProfileAsync` (null khi 0 dòng) |
 | `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `GetProfileAsync`: ném `404` / `customer` khi chưa có hồ sơ |
 | `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers/me` |
-| `BankingSystem.Tests/Features/Users/UserTests.cs` | Test PRF-xx |
+| `BankingSystem.Tests/Features/Users/CustomerMeTests.cs` | Test PRF-xx |
 
 ## Không được sửa
 

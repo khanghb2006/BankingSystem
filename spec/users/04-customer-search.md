@@ -19,7 +19,7 @@ Nhân viên tìm khách theo CCCD hoặc họ tên, nhận danh sách tóm tắt
 | `BankingSystem.Api/Features/Users/UserRepository.cs` | `SearchAsync`, `ToCustomerSummary` |
 | `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `SearchAsync`: không tiêu chí → `400` |
 | `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers?citizenId=&fullName=` |
-| `BankingSystem.Tests/Features/Users/UserTests.cs` | Test SRC-xx |
+| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test SRC-xx |
 
 ## Không được sửa
 

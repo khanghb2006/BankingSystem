@@ -19,7 +19,7 @@ Nhân viên xem số tài khoản ngân hàng và số thẻ của một khách.
 | `BankingSystem.Api/Features/Users/UserRepository.cs` | `GetOverviewAsync` |
 | `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `GetOverviewAsync` |
 | `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers/{customerId}/summary` |
-| `BankingSystem.Tests/Features/Users/UserTests.cs` | Test SUM-xx |
+| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test SUM-xx |
 
 ## Không được sửa
 

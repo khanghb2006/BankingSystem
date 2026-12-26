@@ -89,7 +89,7 @@ flowchart LR
 
 Features depend on each other **through service interfaces only** (feature A calls `IBService`, never `BRepository`).
 
-Full design and decision records: [`docs/system_design.md`](docs/system_design.md).
+Full design and decision records: [`docs/architecture/system_design.md`](docs/architecture/system_design.md).
 
 ## Security
 
@@ -107,7 +107,7 @@ Full design and decision records: [`docs/system_design.md`](docs/system_design.m
 
 ## API overview
 
-When the API runs in Development, interactive documentation is served by **Swagger UI** at `/swagger`. The full contract (endpoints, JSON formats, error codes) is in [`docs/api_contract.md`](docs/api_contract.md).
+When the API runs in Development, interactive documentation is served by **Swagger UI** at `/swagger`. The full contract (endpoints, JSON formats, error codes) is in [`docs/api/api_contract.md`](docs/api/api_contract.md).
 
 Every endpoint returns the same envelope:
 
@@ -238,18 +238,18 @@ Start at [`docs/README.md`](docs/README.md).
 
 | Document | Purpose |
 |---|---|
-| [`docs/SRS/01_SRS.md`](docs/SRS/01_SRS.md) | Requirements: use cases and business rules |
-| [`docs/system_design.md`](docs/system_design.md) | Architecture, folder layout, design decisions (ADR) |
-| [`docs/api_contract.md`](docs/api_contract.md) | Endpoints, JSON formats, error codes |
-| [`docs/schema.md`](docs/schema.md) | Database table design |
-| [`docs/pipeline.md`](docs/pipeline.md) | Request pipeline, main business flows, Definition of Done |
-| [`docs/knowledge/`](docs/knowledge/) | Learning notes on the C# / ASP.NET Core concepts used in each task (Vietnamese) |
+| [`docs/requirements/SRS.md`](docs/requirements/SRS.md) | Requirements: use cases and business rules |
+| [`docs/architecture/system_design.md`](docs/architecture/system_design.md) | Architecture, folder layout, design decisions (ADR) |
+| [`docs/api/api_contract.md`](docs/api/api_contract.md) | Endpoints, JSON formats, error codes |
+| [`docs/database/schema.md`](docs/database/schema.md) | Database table design |
+| [`docs/architecture/pipeline.md`](docs/architecture/pipeline.md) | Request pipeline, main business flows, Definition of Done |
+| [`docs/guides/`](docs/guides/) | Learning notes on the C# / ASP.NET Core concepts used in each task (Vietnamese) |
 | [`PLAN.md`](PLAN.md) | Roadmap and acceptance criteria per task |
 
 ## Contributing workflow
 
 - One branch per task (`feat/task-<n>-<short-name>`), merged into `master` through a pull request.
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). See [`docs/knowledge/Commit.md`](docs/knowledge/Commit.md).
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). See [`docs/process/commit_convention.md`](docs/process/commit_convention.md).
 - `dotnet test` must pass before you push.
 - Rules for AI coding agents: [`AGENTS.md`](AGENTS.md).
 
