@@ -5,7 +5,7 @@ Mỗi module một thư mục; mỗi thư mục gồm các **spec nhỏ, mỗi s
 | Module | Thư mục | Use case | Task (PLAN) | Số spec |
 |---|---|---|---|---|
 | Xác thực | [`auth/`](auth/README.md) | UC-01, UC-02, UC-03, UC-06 (bước 1) | 3, 4, 5, 6, 7 | 10 (xong) |
-| Người dùng | [`users/`](users/README.md) | UC-04, UC-05, UC-06 | 6, 7 | 13 (6 spec khách + nhân viên đã xong, 2 đang làm, 5 chưa làm) |
+| Người dùng | [`users/`](users/README.md) | UC-04, UC-05, UC-06 | 6, 7 | 13 (8 xong, 5 chưa làm) |
 | Chi nhánh | [`branches/`](branches/README.md) | UC-07 | 2, 8 | 5 (1 xong, 4 chưa làm) |
 
 Module sau (tài khoản ngân hàng, giao dịch, thẻ, vay, tiết kiệm, thông báo, thống kê) **chưa có thư mục**: tạo khi bắt đầu task tương ứng, mỗi spec theo [`_template.md`](_template.md).

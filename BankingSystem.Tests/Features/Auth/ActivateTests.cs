@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BankingSystem.Tests;
 
 /*
-    Integration for POST /api/auth/activate based on (docs/test/activate.md)
+    Integration for POST /api/auth/activate based on (docs/tests/auth/activate.md)
 */
 public class ActivateTests : IClassFixture<WebApplicationFactory<Program>>
 {

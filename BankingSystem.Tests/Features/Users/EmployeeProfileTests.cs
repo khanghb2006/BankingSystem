@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BankingSystem.Tests;
 
-// Integration tests for POST /api/employees (Task 7, step 2), based on docs/test/profile.md section EMP
+// Integration tests for POST /api/employees (Task 7, step 2), based on docs/tests/users/employee.md sections 4-6
 public class EmployeeProfileTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string AccountsUrl = "/api/admin/employee-accounts";

@@ -153,34 +153,34 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, DB không c�
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| EPF-01 | Token `Employee` đã có hồ sơ | `200`, `data` có đủ 15 key như EMP-01; `accountId` đúng chủ token; `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `fullName`, `position`, `branchId`, `dob` đúng giá trị Admin đã tạo | ★ | [ ] |
-| EPF-02 | Đọc nguyên văn response | CCCD, email, số điện thoại gốc không xuất hiện; `hiredAt`, `createdAt` không có offset | ★ | [ ] |
-| EPF-03 | Token `Employee` nhưng Admin chưa tạo hồ sơ | `404`, `404` / `employee` | ★ | [ ] |
-| EPF-04 | Không có header `Authorization` | `401` | ★ | [ ] |
-| EPF-05 | Token `Admin`; token `Customer` | `403`, đúng envelope, domain `auth` | ★ | [ ] |
-| EPF-06 | Hai nhân viên cùng có hồ sơ | Mỗi người chỉ thấy hồ sơ của mình, `accountId` khác nhau | ★ | [ ] |
-| EPF-07 | Token bị sửa | `401` | ○ | [ ] |
+| EPF-01 | Token `Employee` đã có hồ sơ | `200`, `data` có đủ 15 key như EMP-01; `accountId` đúng chủ token; `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `fullName`, `position`, `branchId`, `dob` đúng giá trị Admin đã tạo | ★ | [x] |
+| EPF-02 | Đọc nguyên văn response | CCCD, email, số điện thoại gốc không xuất hiện; `hiredAt`, `createdAt` không có offset | ★ | [x] |
+| EPF-03 | Token `Employee` nhưng Admin chưa tạo hồ sơ | `404`, `404` / `employee` | ★ | [x] |
+| EPF-04 | Không có header `Authorization` | `401` | ★ | [x] |
+| EPF-05 | Token `Admin`; token `Customer` | `403`, đúng envelope, domain `auth` | ★ | [x] |
+| EPF-06 | Hai nhân viên cùng có hồ sơ | Mỗi người chỉ thấy hồ sơ của mình, `accountId` khác nhau | ★ | [x] |
+| EPF-07 | Token bị sửa | `401` | ○ | [x] |
 
 ## 8. Sửa hồ sơ của mình thành công — `PUT /api/employees/me`
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| EUP-01 | Chỉ gửi `fullName` | `200`, `fullName` đổi; `dob`, `gender`, `position`, `branchId` giữ nguyên; `updatedAt` có giá trị | ★ | [ ] |
-| EUP-02 | Chỉ gửi `address` | `200`; `address` trong DB đổi, các trường khác giữ nguyên (response không trả `address`) | ★ | [ ] |
-| EUP-03 | Gửi cả bốn trường `fullName`, `dob`, `gender`, `address` | `200`, bốn giá trị đều đổi | ★ | [ ] |
-| EUP-04 | Sau EUP-03, gọi `GET /api/employees/me` | Trả đúng các giá trị mới | ★ | [ ] |
-| EUP-05 | Đúng biên: `fullName` 100 ký tự; `address` 255 ký tự; `dob` đúng hôm nay | `200` | ○ | [ ] |
-| EUP-06 | Body gửi thêm `branchId`, `position`, `status`, `citizenId`, `accountId` của nhân viên khác | `200`, các giá trị đó **không đổi**; hồ sơ nhân viên kia không bị ảnh hưởng (chỉ chủ token được sửa) | ★ | [ ] |
+| EUP-01 | Chỉ gửi `fullName` | `200`, `fullName` đổi; `dob`, `gender`, `position`, `branchId` giữ nguyên; `updatedAt` có giá trị | ★ | [x] |
+| EUP-02 | Chỉ gửi `address` | `200`; `address` trong DB đổi, các trường khác giữ nguyên (response không trả `address`) | ★ | [x] |
+| EUP-03 | Gửi cả bốn trường `fullName`, `dob`, `gender`, `address` | `200`, bốn giá trị đều đổi | ★ | [x] |
+| EUP-04 | Sau EUP-03, gọi `GET /api/employees/me` | Trả đúng các giá trị mới | ★ | [x] |
+| EUP-05 | Đúng biên: `fullName` 100 ký tự; `address` 255 ký tự; `dob` đúng hôm nay | `200` | ○ | [x] |
+| EUP-06 | Body gửi thêm `branchId`, `position`, `status`, `citizenId`, `accountId` của nhân viên khác | `200`, các giá trị đó **không đổi**; hồ sơ nhân viên kia không bị ảnh hưởng (chỉ chủ token được sửa) | ★ | [x] |
 
 ## 9. Sửa hồ sơ của mình bị từ chối
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| EUP-07 | Body `{}`; body chỉ có các trường `null` | `409`, `86002` / `employee`; hồ sơ không đổi | ★ | [ ] |
-| EUP-08 | Token `Employee` nhưng Admin chưa tạo hồ sơ | `409`, `86003` / `employee` | ★ | [ ] |
-| EUP-09 | Không có header `Authorization` | `401` | ★ | [ ] |
-| EUP-10 | Token `Admin`; token `Customer` | `403`, domain `auth`; hồ sơ không đổi | ★ | [ ] |
-| EUP-11 | Token bị sửa | `401` | ○ | [ ] |
+| EUP-07 | Body `{}`; body chỉ có các trường `null` | `409`, `86002` / `employee`; hồ sơ không đổi | ★ | [x] |
+| EUP-08 | Token `Employee` nhưng Admin chưa tạo hồ sơ | `409`, `86003` / `employee` | ★ | [x] |
+| EUP-09 | Không có header `Authorization` | `401` | ★ | [x] |
+| EUP-10 | Token `Admin`; token `Customer` | `403`, domain `auth`; hồ sơ không đổi | ★ | [x] |
+| EUP-11 | Token bị sửa | `401` | ○ | [x] |
 
 ## 10. Sửa hồ sơ của mình: dữ liệu sai
 
@@ -188,10 +188,10 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, hồ sơ kh�
 
 | Mã | Tình huống | Kỳ vọng | Mức | Test |
 |---|---|---|---|---|
-| EUP-12 | `fullName` rỗng; 101 ký tự. `address` rỗng; 256 ký tự | `400` | ★ | [ ] |
-| EUP-13 | `gender` sai (`male`, `Unknown`) | `400` | ★ | [ ] |
-| EUP-14 | `dob` ngày mai; `dob` sai định dạng (`25/12/2000`) | `400` | ★ | [ ] |
-| EUP-15 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [ ] |
+| EUP-12 | `fullName` rỗng; 101 ký tự. `address` rỗng; 256 ký tự | `400` | ★ | [x] |
+| EUP-13 | `gender` sai (`male`, `Unknown`) | `400` | ★ | [x] |
+| EUP-14 | `dob` ngày mai; `dob` sai định dạng (`25/12/2000`) | `400` | ★ | [x] |
+| EUP-15 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
 
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 

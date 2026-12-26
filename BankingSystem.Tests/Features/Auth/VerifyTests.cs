@@ -9,7 +9,7 @@ using BankingSystem.Api.Features.Auth.Dtos;
 namespace BankingSystem.Tests;
 
 /*
-    Integration tests for POST /api/auth/opt/verify base on (docs/test/verify.md)
+    Integration tests for POST /api/auth/opt/verify base on (docs/tests/auth/verify.md)
 */
 public class VerifyTest : IClassFixture<WebApplicationFactory<Program>>
 {

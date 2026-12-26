@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace BankingSystem.Tests;
 
-// Integration tests for password management (UC-03) base one docs/test/password.md
+// Integration tests for password management (UC-03) base one docs/tests/auth/password.md
 public class PasswordTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string ChangeUrl = "/api/auth/password/change";

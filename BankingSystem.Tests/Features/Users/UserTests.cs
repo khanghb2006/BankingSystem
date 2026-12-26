@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BankingSystem.Tests;
 
-// Integration tests for the customer profile endpoints (Task 6), based on docs/test/profile.md
+// Integration tests for the customer profile endpoints (Task 6), based on docs/tests/users/customer.md
 public class UserTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string CustomersUrl = "/api/customers";

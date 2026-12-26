@@ -1,6 +1,6 @@
 # Spec users/08: Nhân viên sửa hồ sơ của mình
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-04 · **Trạng thái:** Đang làm · **Phụ thuộc:** 07
+**Module:** `users` · **Task:** 7 · **Use case:** UC-04 · **Trạng thái:** Xong · **Phụ thuộc:** 07
 
 ## Mục đích
 
@@ -47,8 +47,8 @@ Nhân viên sửa một phần hồ sơ (họ tên, ngày sinh, giới tính, đ
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Nhân viên sửa hồ sơ của chính mình, xem lại thấy giá trị mới
-- [ ] Admin gọi → `403`
+- [x] Nhân viên sửa hồ sơ của chính mình, xem lại thấy giá trị mới
+- [x] Admin gọi → `403`
 
 ## Ca test
 

@@ -1,6 +1,6 @@
 # Spec users/07: Nhân viên xem hồ sơ của mình
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-04 · **Trạng thái:** Đang làm · **Phụ thuộc:** 06
+**Module:** `users` · **Task:** 7 · **Use case:** UC-04 · **Trạng thái:** Xong · **Phụ thuộc:** 06
 
 ## Mục đích
 
@@ -45,8 +45,8 @@ Nhân viên xem hồ sơ của chính mình. Admin không xem được qua đư�
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Nhân viên xem hồ sơ của chính mình
-- [ ] Admin gọi `/me` → `403`
+- [x] Nhân viên xem hồ sơ của chính mình
+- [x] Admin gọi `/me` → `403`
 
 ## Ca test
 

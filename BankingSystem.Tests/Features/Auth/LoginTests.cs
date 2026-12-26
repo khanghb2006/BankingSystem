@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BankingSystem.Tests;
 
 /*
-    Integration tests for POST /api/auth/login based on (docs/test/login.md)
+    Integration tests for POST /api/auth/login based on (docs/tests/auth/login.md)
 */
 
 public class LoginTests : IClassFixture<WebApplicationFactory<Program>>
