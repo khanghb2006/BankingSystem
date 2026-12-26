@@ -59,7 +59,7 @@ BEGIN
 
             -- Validate citizen id
             IF dbo.fn_employee_validate_citizen_id(@citizen_id) = 1
-                THROW 82005, 'Invalid citizen ID.', 1;
+                THROW 82005, 'Citizen ID already exists.', 1;
 
             -- Validate Position
             IF dbo.fn_employee_validate_position(@position) = 0

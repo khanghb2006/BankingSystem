@@ -2,7 +2,7 @@
 
 Liên quan: [`README.md`](README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../api_contract.md`](../api_contract.md) §Customer · proc `dbo.sp_create_customer_profile`, `dbo.sp_customer_get_profile`, `dbo.sp_customer_update_profile`, `dbo.sp_customer_search`, `dbo.sp_customer_get_summary`, `dbo.sp_account_change_image` · view `vw_CustomerDetails`, `vw_CustomerSummary`.
 
-Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `/me`), `SRC` (tìm kiếm), `SUM` (tổng quan), `IMG` (ảnh đại diện).
+Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `/me`), `SRC` (tìm kiếm), `SUM` (tổng quan), `IMG` (ảnh đại diện). Hồ sơ **nhân viên** (Task 7) nằm ở phần cuối file, mã `EMP`.
 
 **Luật của DTO tạo hồ sơ (`POST /api/customers`):**
 - `fullName` bắt buộc, tối đa 100 ký tự; `dob` bắt buộc, đúng dạng `yyyy-MM-dd`, không sau hôm nay.
@@ -170,3 +170,104 @@ Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên
 - Chuyển chi nhánh cho khách hàng (`sp_customer_assign_branch`): dời sang Task 7.
 - `GET /api/customers/statistics`: thuộc Task 20.
 - Phân trang kết quả tìm kiếm chỉ test ở mức cơ bản (SRC-14). `Pagination.Slice` đã được dùng cho `/api/branches`, không test lại các biên `page` âm hay `size` lớn.
+
+
+---
+
+# Test: hồ sơ nhân viên (Task 7, bước 2)
+
+Liên quan: [`admin_employee.md`](admin_employee.md) (bước 1: tạo tài khoản) · [`../api_contract.md`](../api_contract.md) §Employee · proc `dbo.sp_employee_create_profile` · view `vw_EmployeeDetails` · DTO `CreateEmployeeRequestDto`, `EmployeeResponseDto`.
+
+Mã ca: `EMP-xx`. Phần này mới có `POST /api/employees`; `GET/PUT /me`, đổi chức vụ / trạng thái / chi nhánh và tìm kiếm thêm vào đây khi làm tới.
+
+**Luật của DTO tạo hồ sơ (`POST /api/employees`):**
+- `accountId` ≥ 1. **Nằm trong body** vì Admin tạo hồ sơ cho người khác, token không cung cấp được.
+- `branchId` bắt buộc, tối đa 10 ký tự; `fullName` bắt buộc, tối đa 100 ký tự; `address` bắt buộc, tối đa 255 ký tự.
+- `dob` bắt buộc, đúng dạng `yyyy-MM-dd`, không sau hôm nay.
+- `gender` đúng một trong `Male`, `Female`, `Other` (phân biệt hoa thường).
+- `citizenId` 9–20 chữ số.
+- `position` đúng một trong `Manager`, `Teller`, `Loan Officer`, `Customer Service` (phân biệt hoa thường).
+
+**Hành vi của API:**
+
+| Tình huống | HTTP | `error.code` / `domain` |
+|---|---|---|
+| Không có token hợp lệ | `401` | `401` / `auth` |
+| Token không phải `Admin` | `403` | `403` / `auth` |
+| Tài khoản đã có hồ sơ nhân viên | `409` | `82003` / `employee` |
+| `accountId` không tồn tại | `404` (message chứa `Invalid`) | `82000` / `employee` |
+| Tài khoản không phải `Employee` | `404` (message chứa `Invalid`) | `82001` / `employee` |
+| Tài khoản không còn `Active` | `404` (message chứa `Invalid`) | `82002` / `employee` |
+| Chi nhánh không tồn tại | `404` (message chứa `Invalid`) | `82004` / `employee` |
+| CCCD đã thuộc nhân viên khác | `409` | `82005` / `employee` |
+| Dữ liệu sai định dạng | `400` | `400` / `validation` |
+| Thành công | `200` | — |
+
+**Điểm cốt lõi:** chỉ `Admin` tạo được hồ sơ; hồ sơ gắn với `accountId` trong body (không phải với Admin gọi); mỗi tài khoản một hồ sơ; email, số điện thoại, CCCD chỉ ra ngoài dạng đã che.
+
+**Tiền điều kiện:** mỗi test lấy token `Admin` (tạo tài khoản mới, đổi `role` sang `Admin`, đăng nhập sau khi đổi). Tài khoản nhân viên được tạo bằng `POST /api/admin/employee-accounts` rồi mới gọi `POST /api/employees`. Mỗi test sinh CCCD ngẫu nhiên vì DB giữ dữ liệu giữa các lần chạy. Chi nhánh dùng `BR00000001` có sẵn trong seed.
+
+**Hàm hỗ trợ cần có** (trong `BankingSystem.Tests`):
+- lấy token `Admin`; tạo tài khoản nhân viên qua API và trả về `accountId`, username, mật khẩu (đã có `CreateAccountAsync`, `SetAccountRoleAsync`, `LoginForTokenAsync`);
+- đếm số hồ sơ `Employee` của một tài khoản (**chưa có**, thêm `CountEmployeeProfilesAsync` vào `TestDatabase`); đổi `status` tài khoản (đã có `SetAccountStatusAsync`);
+- gửi body JSON nguyên văn (để thử thiếu field, JSON hỏng).
+
+## Ánh xạ tiêu chí nghiệm thu của PLAN → ca test
+
+| Tiêu chí (PLAN Task 7) | Ca test |
+|---|---|
+| Admin tạo tài khoản + hồ sơ nhân viên → nhân viên đăng nhập được với vai trò `Employee` | EMP-01, EMP-03 |
+| Khách hàng hoặc nhân viên gọi các thao tác quản lý → `403` | EMP-14, EMP-15 |
+
+## 9. Tạo hồ sơ nhân viên thành công — `POST /api/employees`
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EMP-01 | Token `Admin`, `accountId` của tài khoản `Employee` Active chưa có hồ sơ, body hợp lệ | `200`, `data` có đủ 15 key (`employeeId`, `accountId`, `username`, `maskedEmail`, `maskedPhone`, `maskedCitizenId`, `fullName`, `gender`, `dob`, `branchId`, `position`, `hiredAt`, `status`, `createdAt`, `updatedAt`); `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `accountId` đúng body; `status = "Active"`; `position` đúng body; `dob` dạng `yyyy-MM-dd`; DB có đúng 1 hồ sơ | ★ | [ ] |
+| EMP-02 | Sau EMP-01, đọc nguyên văn response | CCCD, email, số điện thoại gốc không xuất hiện; `maskedCitizenId` khác CCCD gốc; `hiredAt`, `createdAt` không có offset | ★ | [ ] |
+| EMP-03 | Luồng đủ hai bước: tạo tài khoản rồi tạo hồ sơ, sau đó nhân viên đăng nhập | Đăng nhập `200`, `data.account.role = "Employee"` | ★ | [ ] |
+| EMP-04 | Lần lượt cả bốn `position` hợp lệ | `200`, `data.position` đúng giá trị gửi | ○ | [ ] |
+| EMP-05 | Đúng biên: `citizenId` 9 và 20 chữ số; `fullName` 100 ký tự; `address` 255 ký tự; `dob` đúng hôm nay | `200` | ○ | [ ] |
+| EMP-06 | Tạo hai nhân viên liên tiếp | Hai `employeeId` khác nhau, cùng dạng `EMP` + 7 số | ○ | [ ] |
+
+## 10. Tạo hồ sơ nhân viên bị từ chối
+
+Mọi ca (trừ khi ghi khác): DB không có thêm hồ sơ nào cho `accountId` đã gửi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EMP-07 | Tạo lần thứ hai cùng một `accountId` | `409`, `82003` / `employee`; DB vẫn đúng 1 hồ sơ | ★ | [ ] |
+| EMP-08 | Tài khoản B dùng CCCD đã thuộc nhân viên A | `409`, `82005` / `employee` | ★ | [ ] |
+| EMP-09 | `branchId` không tồn tại | `404`, `82004` / `employee` | ○ | [ ] |
+| EMP-10 | `accountId` không tồn tại | `404`, `82000` / `employee` | ★ | [ ] |
+| EMP-11 | `accountId` của tài khoản `Customer` | `404`, `82001` / `employee`; không có hồ sơ nhân viên nào được tạo | ★ | [ ] |
+| EMP-12 | Tài khoản nhân viên bị chuyển sang `Locked` trước khi tạo hồ sơ | `404`, `82002` / `employee` | ○ | [ ] |
+| EMP-13 | Không có header `Authorization` | `401` | ★ | [ ] |
+| EMP-14 | Token `Customer` | `403`, đúng envelope, domain `auth` | ★ | [ ] |
+| EMP-15 | Token `Employee` (kể cả nhân viên vừa được tạo hồ sơ) | `403`, domain `auth` | ★ | [ ] |
+| EMP-16 | Token bị sửa | `401` | ○ | [ ] |
+
+## 11. Tạo hồ sơ nhân viên: dữ liệu sai
+
+Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, DB không có hồ sơ mới.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EMP-17 | Thiếu `accountId`; `accountId` = 0 hoặc âm | `400` | ★ | [ ] |
+| EMP-18 | Thiếu hoặc rỗng từng trường `branchId`, `fullName`, `dob`, `gender`, `citizenId`, `address`, `position` | `400` | ★ | [ ] |
+| EMP-19 | Quá dài: `branchId` 11 ký tự; `fullName` 101; `address` 256 | `400` | ★ | [ ] |
+| EMP-20 | `gender` sai (`male`, `Unknown`); `position` sai (`teller`, `Director`) | `400` | ★ | [ ] |
+| EMP-21 | `citizenId` 8 chữ số; 21 chữ số; có chữ cái | `400` | ★ | [ ] |
+| EMP-22 | `dob` ngày mai; `dob` sai định dạng (`25/12/2000`) | `400` | ★ | [ ] |
+| EMP-23 | Body rỗng; JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [ ] |
+
+## Cần chốt trước khi viết (đánh dấu ⚠)
+
+1. **Đã chốt: CCCD trùng ra `409`.** Message của `82005` trong `sp_employee_create_profile` đổi từ `Invalid citizen ID.` thành `Citizen ID already exists.` để không bị bộ xử lý lỗi hiểu nhầm thành `404` (chữ `Invalid`). Cần chạy lại `deploy.ps1 -Seed` để áp dụng.
+2. **Các lỗi tài khoản (`82000`, `82001`, `82002`) đều ra `404`** vì message bắt đầu bằng `Invalid`, kể cả khi tài khoản tồn tại nhưng sai role hoặc bị khoá. Đề xuất: giữ nguyên, test theo hành vi hiện tại.
+3. **Chưa có endpoint xem hồ sơ nhân viên** (`GET /api/employees/me` làm ở phần sau), nên các ca kiểm "DB có đúng 1 hồ sơ" đọc thẳng bảng `Employee` qua `CountEmployeeProfilesAsync`.
+
+## Không test ở phần này
+
+- Xem và sửa hồ sơ của chính mình, đổi chức vụ / trạng thái / chi nhánh, tìm kiếm nhân viên, chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
+- Hai request tạo hồ sơ cho cùng một `accountId` chạy song song: có thể chạm ràng buộc `UNIQUE` thay vì `82003`. Ghi nhận, xử lý ở Task 11.

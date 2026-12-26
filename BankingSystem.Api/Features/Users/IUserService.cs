@@ -36,4 +36,10 @@ public interface IUserService
         string customerId,
         CancellationToken cancellationToken
     );
+
+
+    Task<EmployeeResponseDto> CreateEmployeeProfileAsync (
+        CreateEmployeeRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

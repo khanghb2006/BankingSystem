@@ -97,4 +97,25 @@ public class UserService : IUserService
             customerId , cancellationToken
         );
     }
+
+
+    public async Task<EmployeeResponseDto> CreateEmployeeProfileAsync (
+        CreateEmployeeRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        if (request.Dob!.Value > DateOnly.FromDateTime(DateTime.Today))
+            throw new ApiException (
+                StatusCodes.Status400BadRequest,
+                "validation",
+                "Date of birth cannot be in the future"
+            );
+
+        return await m_repository.CreateEmployeeProfileAsync (
+            request, cancellationToken
+        );
+    }
+
+
+    
 }

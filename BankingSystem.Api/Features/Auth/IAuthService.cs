@@ -64,4 +64,10 @@ public interface IAuthService
         ChangeImageRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<AccountResponseDto> CreateEmployeeAccountAsync (
+        RegisterRequestDto request,
+        CancellationToken cancellationToken
+    );
 }
