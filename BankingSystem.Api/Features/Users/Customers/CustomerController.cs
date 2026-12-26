@@ -5,7 +5,7 @@ using BankingSystem.Api.Features.Users.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BankingSystem.Api.Features.Users;
+namespace BankingSystem.Api.Features.Users.Customers;
 
 /*
     Customer profile endpoints. The account always comes from the
@@ -14,14 +14,14 @@ namespace BankingSystem.Api.Features.Users;
 
 [ApiController]
 [Route("/api/customers")]
-public class UserController : ControllerBase
+public class CustomerController : ControllerBase
 {
-    private readonly IUserService m_userService;
+    private readonly ICustomerService m_customerService;
     private readonly ICurrentUser m_currentUser;
 
-    public UserController(IUserService userService , ICurrentUser currentUser)
+    public CustomerController(ICustomerService customerService , ICurrentUser currentUser)
     {
-        this.m_userService = userService;   
+        this.m_customerService = customerService;   
         this.m_currentUser = currentUser;
     }
 
@@ -34,7 +34,7 @@ public class UserController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService.CreateProfileAsync (
+        var profile = await m_customerService.CreateProfileAsync (
             m_currentUser.AccountId,
             request,
             cancellationToken
@@ -53,7 +53,7 @@ public class UserController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService.GetProfileAsync(
+        var profile = await m_customerService.GetProfileAsync(
             m_currentUser.AccountId , cancellationToken
         );
 
@@ -69,7 +69,7 @@ public class UserController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService
+        var profile = await m_customerService
             .UpdateProfileAsync(m_currentUser.AccountId , request , cancellationToken);
 
 
@@ -88,7 +88,7 @@ public class UserController : ControllerBase
         CancellationToken cancellationToken = default
     )
     {
-        var customers = await m_userService.SearchAsync (
+        var customers = await m_customerService.SearchAsync (
             citizenId, fullName, cancellationToken
         );
 
@@ -109,7 +109,7 @@ public class UserController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var overview = await m_userService.GetOverviewAsync (
+        var overview = await m_customerService.GetOverviewAsync (
             customerId , cancellationToken
         );
 

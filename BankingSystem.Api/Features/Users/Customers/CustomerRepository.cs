@@ -1,20 +1,14 @@
-using System.Data;
-using System.Formats.Asn1;
-using System.Security.Cryptography.Pkcs;
 using BankingSystem.Api.Data;
 using BankingSystem.Api.Features.Users.Dtos;
 
-namespace BankingSystem.Api.Features.Users;
+namespace BankingSystem.Api.Features.Users.Customers;
 
-/*
-    One method per stored procedure. It only maps rows to DTO
-*/
-
-public class UserRepository
+// One method per stored procedure. It only maps rows to DTO
+public class CustomerRepository
 {
     private readonly StoredProcedureExecutor m_executor;
 
-    public UserRepository(StoredProcedureExecutor executor)
+    public CustomerRepository(StoredProcedureExecutor executor)
     {
         this.m_executor = executor;
     }
@@ -154,84 +148,6 @@ public class UserRepository
         );
     }
 
-
-    // dbo.sp_employee_create_profile 
-    public async Task<EmployeeResponseDto> CreateEmployeeProfileAsync (
-        CreateEmployeeRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var parameters = new Dictionary<string , object?>
-        {
-            ["@account_id"] = request.AccountId,
-            ["@branch_id"] = request.BranchId,
-            ["@full_name"] = request.FullName,
-            ["@dob"] = request.Dob!.Value.ToDateTime(TimeOnly.MinValue),
-            ["@gender"] = request.Gender,
-            ["@citizen_id"] = request.CitizenId,
-            ["@address"] = request.Address,
-            ["@position"] = request.Position
-        };
-
-        var rows = await m_executor.QueryAsync(
-            "dbo.sp_employee_create_profile",
-            parameters,
-            cancellationToken
-        );
-
-        return ToEmployee(rows[0]);
-    }
-
-
-    // dbo.sp_employee_get_profile
-    public async Task<EmployeeResponseDto?> GetEmployeeProfileAsync (
-        long accountId,
-        CancellationToken cancellationToken
-    )
-    {
-        var parameters = new Dictionary<string , object?>
-        {
-            ["@account_id"] = accountId
-        };
-
-        var rows = await m_executor.QueryAsync (
-            "dbo.sp_employee_get_profile",
-            parameters,
-            cancellationToken
-        );
-
-        if (rows.Count == 0) return null;
-
-        return ToEmployee(rows[0]);
-    }
-
-
-    // dbo.sp_employee_update_profile : null parameter mean keep the current value
-    public async Task<EmployeeResponseDto>UpdateEmployeeProfileAsync (
-        long accountId,
-        UpdateEmployeeRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var parameters = new Dictionary<string , object?>
-        {
-            ["@account_id"] = accountId,
-            ["@full_name"] = request.FullName,
-            ["@dob"] = request.Dob?.ToDateTime(TimeOnly.MinValue),
-            ["@gender"] = request.Gender,
-            ["@address"] = request.Address
-        };
-
-        var rows = await m_executor.QueryAsync (
-            "dbo.sp_employee_update_profile",
-            parameters,
-            cancellationToken
-        );
-
-        return ToEmployee(rows[0]);
-    }
-
-
     private static CustomerSummaryResponseDto ToCustomerSummary (ResultRow row)
     {
         return new CustomerSummaryResponseDto (
@@ -264,28 +180,5 @@ public class UserRepository
             BranchId: row.Get<string>("branch_id").Trim(),
             CreatedAt: row.Get<DateTime>("created_at"),
             UpdatedAt: row.Get<DateTime?>("updated_at"));
-    }
-
-
-        // Shared by every employee endpoint
-    private static EmployeeResponseDto ToEmployee (ResultRow row)
-    {
-        return new EmployeeResponseDto (
-            EmployeeId: row.Get<string>("employee_id").Trim(),
-            AccountId: row.Get<long>("account_id"),
-            Username: row.Get<string>("username"),
-            MaskedEmail: row.Get<string>("masked_email"),
-            MaskedPhone: row.Get<string>("masked_phone"),
-            MaskedCitizenId: row.Get<string>("masked_citizen_id"),
-            FullName: row.Get<string>("full_name"),
-            Gender: row.Get<string>("gender"),
-            Dob: DateOnly.FromDateTime(row.Get<DateTime>("dob")),
-            BranchId: row.Get<string>("branch_id").Trim(),
-            Position: row.Get<string>("position"),
-            HiredAt: row.Get<DateTime>("hired_at"),
-            Status: row.Get<string>("status"),
-            CreatedAt: row.Get<DateTime>("created_at"),
-            UpdatedAt: row.Get<DateTime?>("updated_at")
-        );
     }
 }

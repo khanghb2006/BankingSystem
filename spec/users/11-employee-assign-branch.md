@@ -16,9 +16,9 @@ Admin chuyển nhân viên sang chi nhánh khác.
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/AssignBranchRequestDto.cs` | Mới; `branchId` ≤ 10 ký tự (dùng chung cho spec 13) |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `AssignEmployeeBranchAsync` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | Phương thức tương ứng |
-| `BankingSystem.Api/Features/Users/EmployeeControler.cs` | `PUT /api/employees/{accountId}/branch` `[Authorize(Roles = "Admin")]` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `AssignEmployeeBranchAsync` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | Phương thức tương ứng |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `PUT /api/employees/{accountId}/branch` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/users/employee.md` | Thêm ca trước khi viết test |
 
 ## Không được sửa

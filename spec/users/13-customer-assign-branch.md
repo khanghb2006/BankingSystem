@@ -15,9 +15,9 @@ Nhân viên chuyển khách hàng sang chi nhánh khác. Proc cần mã nhân vi
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `AssignCustomerBranchAsync`; lấy mã `EMP…` của người gọi từ hồ sơ nhân viên |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | Phương thức tương ứng |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `PUT /api/customers/{customerId}/branch` `[Authorize(Roles = "Employee")]` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `AssignCustomerBranchAsync`; lấy mã `EMP…` của người gọi từ hồ sơ nhân viên |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | Phương thức tương ứng |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `PUT /api/customers/{customerId}/branch` `[Authorize(Roles = "Employee")]` |
 | `docs/tests/users/customer.md` | Thêm ca trước khi viết test |
 
 ## Không được sửa

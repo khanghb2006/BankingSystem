@@ -2,7 +2,7 @@
 
 > **Mục đích:** tra cứu cách dùng JWT từ cơ bản đến nâng cao, kèm code mẫu.
 > **Lộ trình:** [`PLAN.md`](../../PLAN.md) Task 4 (đăng nhập, phiên), Task 19 (khoá tài khoản), Task 21 (bảo mật nâng cao).
-> **Code đã có:** [`AuthService.cs`](../../BankingSystem.Api/Features/Auth/AuthService.cs) (phát token) · [`AuthController.cs`](../../BankingSystem.Api/Features/Auth/AuthController.cs)
+> **Code đã có:** [`AccountService.cs`](../../BankingSystem.Api/Features/Auth/Account/AccountService.cs) (phát token) · [`AccountController.cs`](../../BankingSystem.Api/Features/Auth/Account/AccountController.cs)
 
 Phần nào ghi _(chưa dùng trong dự án)_ là để biết, không cần cài đặt.
 

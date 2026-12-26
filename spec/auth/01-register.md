@@ -18,8 +18,8 @@ Khách tạo tài khoản mới ở trạng thái `Pending`. Chưa đăng nhập
 | `BankingSystem.Api/Features/Auth/Dtos/RegisterRequestDto.cs` | Body + validation (username, email, phoneNumber, password) |
 | `BankingSystem.Api/Features/Auth/Dtos/AccountResponseDto.cs` | Response không có hash |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `RegisterAsync` gọi proc |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `RegisterAsync`: băm mật khẩu bằng `PasswordHasher` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST register` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationService.cs, IRegistrationService.cs` | `RegisterAsync`: băm mật khẩu bằng `PasswordHasher` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationController.cs` | `POST register` |
 | `BankingSystem.Tests/Features/Auth/RegisterTests.cs` | Test REG-xx |
 
 ## Không được sửa

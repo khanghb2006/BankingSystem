@@ -17,8 +17,8 @@
 |---|---|
 | `BankingSystem.Api/Features/Auth/Dtos/VerifyOtpRequestDto.cs` | Body: `accountId`, `otpCode` (6 chữ số), `purpose` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `VerifyOtpAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `VerifyOtpAsync` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST otp/verify` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationService.cs, IRegistrationService.cs` | `VerifyOtpAsync` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationController.cs` | `POST otp/verify` |
 | `BankingSystem.Tests/Features/Auth/VerifyTests.cs` | Test VER-xx |
 
 ## Không được sửa

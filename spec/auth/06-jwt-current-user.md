@@ -18,8 +18,8 @@ Request sau đăng nhập được tin nhờ JWT; mọi feature lấy người g
 | `BankingSystem.Api/Program.cs` | `AddJwtBearer`, thứ tự `UseAuthentication` trước `UseAuthorization`, envelope 401 / 403 |
 | `BankingSystem.Api/Common/ICurrentUser.cs, CurrentUser.cs` | `AccountId`, `Role` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `GetCredentialsByIdAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `GetAccountAsync` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `GET me` |
+| `BankingSystem.Api/Features/Auth/Account/AccountService.cs, IAccountService.cs` | `GetAccountAsync` |
+| `BankingSystem.Api/Features/Auth/Account/AccountController.cs` | `GET me` |
 | `BankingSystem.Tests/Features/Auth/LoginTests.cs` | Ca bảo vệ `/me` bằng JWT |
 
 ## Không được sửa

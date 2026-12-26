@@ -16,10 +16,10 @@ Nhân viên xem số tài khoản ngân hàng và số thẻ của một khách.
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/CustomerOverviewResponseDto.cs` | Tổng quan đã che |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `GetOverviewAsync` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `GetOverviewAsync` |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers/{customerId}/summary` |
-| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test SUM-xx |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `GetOverviewAsync` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | `GetOverviewAsync` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `GET /api/customers/{customerId}/summary` |
+| `BankingSystem.Tests/Features/Users/CustomerLookupTests.cs` | Test SUM-xx |
 
 ## Không được sửa
 

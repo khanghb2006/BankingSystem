@@ -1,14 +1,14 @@
 using BankingSystem.Api.Common;
 using BankingSystem.Api.Features.Users.Dtos;
 
-namespace BankingSystem.Api.Features.Users;
+namespace BankingSystem.Api.Features.Users.Customers;
 
 // Business rules that the database cannot express with attribute
-public class UserService : IUserService
+public class CustomerService : ICustomerService
 {
-    private readonly UserRepository m_repository;
+    private readonly CustomerRepository m_repository;
 
-    public UserService(UserRepository repository)
+    public CustomerService(CustomerRepository repository)
     {
         this.m_repository = repository;
     }
@@ -96,55 +96,5 @@ public class UserService : IUserService
         return await m_repository.GetOveviewAsync (
             customerId , cancellationToken
         );
-    }
-
-
-    public async Task<EmployeeResponseDto> CreateEmployeeProfileAsync (
-        CreateEmployeeRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        if (request.Dob!.Value > DateOnly.FromDateTime(DateTime.Today))
-            throw new ApiException (
-                StatusCodes.Status400BadRequest,
-                "validation",
-                "Date of birth cannot be in the future"
-            );
-
-        return await m_repository.CreateEmployeeProfileAsync (
-            request, cancellationToken
-        );
-    }
-
-
-    public async Task<EmployeeResponseDto>GetEmployeeProfileAsync (
-        long accountId,
-        CancellationToken cancellationToken
-    )
-    {
-        return await m_repository.GetEmployeeProfileAsync (accountId , cancellationToken)
-        ?? throw new ApiException (
-            StatusCodes.Status404NotFound , "employee" , "Employee profile does not exitst"
-        );
-    }
-
-
-    public async Task<EmployeeResponseDto> UpdateEmployeeProfileAsync (
-        long accountId,
-        UpdateEmployeeRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        if (request.Dob is not null && request.Dob.Value > 
-            DateOnly.FromDateTime(DateTime.Today))
-                throw new ApiException(
-                    StatusCodes.Status400BadRequest,
-                    "validation" , "Date of birth cannot be in the future"
-                );
-
-        return await m_repository.UpdateEmployeeProfileAsync (
-            accountId , request , cancellationToken
-        );
-
     }
 }

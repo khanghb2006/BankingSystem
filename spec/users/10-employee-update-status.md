@@ -16,9 +16,9 @@ Admin chuyển nhân viên giữa `Active`, `On Leave`, `Resigned`.
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/UpdateEmployeeStatusRequestDto.cs` | Mới; `status` đúng một trong ba giá trị |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `UpdateEmployeeStatusAsync` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | Phương thức tương ứng |
-| `BankingSystem.Api/Features/Users/EmployeeControler.cs` | `PUT /api/employees/{accountId}/status` `[Authorize(Roles = "Admin")]` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `UpdateEmployeeStatusAsync` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | Phương thức tương ứng |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `PUT /api/employees/{accountId}/status` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/users/employee.md` | Thêm ca trước khi viết test |
 
 ## Không được sửa

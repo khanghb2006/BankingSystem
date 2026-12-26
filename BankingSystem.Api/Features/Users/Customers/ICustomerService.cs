@@ -1,11 +1,9 @@
 using BankingSystem.Api.Features.Users.Dtos;
 
-namespace BankingSystem.Api.Features.Users;
+namespace BankingSystem.Api.Features.Users.Customers;
 
-/*
-    Customer profile use cases. Other features depend on this interface
-*/
-public interface IUserService
+// Customer profile use cases. Other features depend on this interface
+public interface ICustomerService
 {
     Task<CustomerResponseDto> CreateProfileAsync (
         long accountId,
@@ -34,25 +32,6 @@ public interface IUserService
 
     Task<CustomerOverviewResponseDto> GetOverviewAsync (
         string customerId,
-        CancellationToken cancellationToken
-    );
-
-
-    Task<EmployeeResponseDto> CreateEmployeeProfileAsync (
-        CreateEmployeeRequestDto request,
-        CancellationToken cancellationToken
-    );
-
-
-    Task<EmployeeResponseDto> GetEmployeeProfileAsync (
-        long accountId,
-        CancellationToken cancellationToken
-    );
-
-
-    Task<EmployeeResponseDto> UpdateEmployeeProfileAsync (
-        long accountId,
-        UpdateEmployeeRequestDto reuest,
         CancellationToken cancellationToken
     );
 }

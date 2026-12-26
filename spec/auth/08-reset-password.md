@@ -17,8 +17,8 @@ Người quên mật khẩu đặt lại bằng OTP `PasswordReset` đã verify;
 |---|---|
 | `BankingSystem.Api/Features/Auth/Dtos/ResetPasswordRequestDto.cs` | Body: `accountId`, `otpCode`, `newPassword` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `ResetPasswordAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `ResetPasswordAsync` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST password/reset` (không `[Authorize]`) |
+| `BankingSystem.Api/Features/Auth/Password/PasswordService.cs, IPasswordService.cs` | `ResetPasswordAsync` |
+| `BankingSystem.Api/Features/Auth/Password/PasswordController.cs` | `POST password/reset` (không `[Authorize]`) |
 | `database/src/account/auth/` | Proc nhận thêm `@otp_code` (đã sửa ở task này) |
 | `BankingSystem.Tests/Features/Auth/PasswordTests.cs` | Test RST-xx |
 

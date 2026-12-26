@@ -17,8 +17,8 @@ Người đã đăng nhập đổi mật khẩu; chỉ tác động lên chủ t
 |---|---|
 | `BankingSystem.Api/Features/Auth/Dtos/ChangePasswordRequestDto.cs, PasswordUpdatedResponseDto.cs` | Body (`oldPassword`, `newPassword` 8–128) và response không chứa mật khẩu |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `ChangePasswordAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `ChangePasswordAsync`: kiểm mật khẩu cũ bằng `VerifyHashedPassword`, chặn mật khẩu mới trùng cũ |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST password/change` |
+| `BankingSystem.Api/Features/Auth/Password/PasswordService.cs, IPasswordService.cs` | `ChangePasswordAsync`: kiểm mật khẩu cũ bằng `VerifyHashedPassword`, chặn mật khẩu mới trùng cũ |
+| `BankingSystem.Api/Features/Auth/Password/PasswordController.cs` | `POST password/change` |
 | `BankingSystem.Tests/Features/Auth/PasswordTests.cs` | Test CHG-xx |
 
 ## Không được sửa

@@ -17,8 +17,8 @@ Chuyển `Pending` → `Active` sau khi OTP `Register` đã verify; dùng xong O
 |---|---|
 | `BankingSystem.Api/Features/Auth/Dtos/ActivateRequestDto.cs` | Body: `accountId` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `ActivateAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `ActivateAsync` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST activate` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationService.cs, IRegistrationService.cs` | `ActivateAsync` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationController.cs` | `POST activate` |
 | `BankingSystem.Tests/Features/Auth/ActivateTests.cs` | Test ACT-xx |
 
 ## Không được sửa

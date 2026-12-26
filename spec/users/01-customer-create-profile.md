@@ -16,10 +16,10 @@ Khách đã kích hoạt tạo hồ sơ một lần và nhận mã khách hàng 
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/CreateCustomerRequestDto.cs, CreateCustomerResponseDto.cs` | Body (không có `accountId`) và `CustomerResponseDto` đã che |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `CreateProfileAsync`, `ToCustomer` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `CreateProfileAsync`: chặn `dob` tương lai |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `POST /api/customers` |
-| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test CUS-xx |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `CreateProfileAsync`, `ToCustomer` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | `CreateProfileAsync`: chặn `dob` tương lai |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `POST /api/customers` |
+| `BankingSystem.Tests/Features/Users/CustomerCreateTests.cs` | Test CUS-xx |
 
 ## Không được sửa
 

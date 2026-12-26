@@ -15,9 +15,9 @@ Nhân viên xem hồ sơ của chính mình. Admin không xem được qua đư�
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `GetEmployeeProfileAsync` (null khi 0 dòng) |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `GetEmployeeProfileAsync`: ném `404` / `employee` |
-| `BankingSystem.Api/Features/Users/EmployeeControler.cs` | Thêm `ICurrentUser` vào constructor; `GET me` `[Authorize(Roles = "Employee")]` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `GetEmployeeProfileAsync` (null khi 0 dòng) |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `GetEmployeeProfileAsync`: ném `404` / `employee` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | Thêm `ICurrentUser` vào constructor; `GET me` `[Authorize(Roles = "Employee")]` |
 | `BankingSystem.Tests/Features/Users/EmployeeMeTests.cs` | Test EPF-xx (sau khi code xong) |
 
 ## Không được sửa

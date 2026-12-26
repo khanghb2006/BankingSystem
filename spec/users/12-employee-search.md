@@ -16,9 +16,9 @@ Admin tìm nhân viên theo CCCD hoặc họ tên và chỉ thấy bản tóm t�
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/EmployeeSummaryResponseDto.cs` | Mới; mirror `vw_EmployeeSummary` |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `SearchEmployeesAsync` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | Phương thức tương ứng: không tiêu chí → `400` |
-| `BankingSystem.Api/Features/Users/EmployeeControler.cs` | `GET /api/employees?citizenId=&fullName=` `[Authorize(Roles = "Admin")]` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `SearchEmployeesAsync` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | Phương thức tương ứng: không tiêu chí → `400` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `GET /api/employees?citizenId=&fullName=` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/users/employee.md` | Thêm ca trước khi viết test |
 
 ## Không được sửa

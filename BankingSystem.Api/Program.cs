@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using BankingSystem.Api.Common;
 using Microsoft.IdentityModel.Tokens;
 using BankingSystem.Api.Features.Auth;
-using BankingSystem.Api.Features.Users;
+using BankingSystem.Api.Features.Auth.Account;
+using BankingSystem.Api.Features.Auth.Password;
+using BankingSystem.Api.Features.Auth.Registration;
+using BankingSystem.Api.Features.Users.Customers;
+using BankingSystem.Api.Features.Users.Employees;
 using BankingSystem.Api.Features.Branches;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
@@ -47,11 +51,15 @@ builder.Services.AddSingleton<StoredProcedureExecutor>();
 builder.Services.AddScoped<BranchRepository>();
 builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<AuthRepository>();
-builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser , CurrentUser>();
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<IUserService , UserService>();
+builder.Services.AddScoped<CustomerRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 
 // Same secret AuthService signs with; failing at startup beats failing on the first request

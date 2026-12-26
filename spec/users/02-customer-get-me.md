@@ -15,9 +15,9 @@ Khách xem hồ sơ của chính mình.
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `GetProfileAsync` (null khi 0 dòng) |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `GetProfileAsync`: ném `404` / `customer` khi chưa có hồ sơ |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers/me` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `GetProfileAsync` (null khi 0 dòng) |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | `GetProfileAsync`: ném `404` / `customer` khi chưa có hồ sơ |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `GET /api/customers/me` |
 | `BankingSystem.Tests/Features/Users/CustomerMeTests.cs` | Test PRF-xx |
 
 ## Không được sửa

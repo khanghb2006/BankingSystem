@@ -17,8 +17,8 @@ Người dùng lưu đường dẫn ảnh đại diện. Ứng dụng không nh�
 |---|---|
 | `BankingSystem.Api/Features/Auth/Dtos/ChangeImageRequestDto.cs, ImageUpdatedResponseDto.cs` | Body `imageUrl`; response `accountId`, `imageUrl`, `updatedAt` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `ChangeImageAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `ChangeImageAsync` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `PUT me/image` |
+| `BankingSystem.Api/Features/Auth/Account/AccountService.cs, IAccountService.cs` | `ChangeImageAsync` |
+| `BankingSystem.Api/Features/Auth/Account/AccountController.cs` | `PUT me/image` |
 | `BankingSystem.Tests/Features/Auth/ImageTests.cs` | Test IMG-xx |
 
 ## Không được sửa

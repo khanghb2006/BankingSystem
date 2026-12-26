@@ -1,106 +1,27 @@
 using System.Text;
-using System.Globalization;
 using System.Security.Claims;
 using BankingSystem.Api.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using BankingSystem.Api.Features.Auth.Dtos;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.AspNetCore.DataProtection;
-using Microsoft.Extensions.Caching.Memory;
+using BankingSystem.Api.Features.Auth.Dtos;
 
-namespace BankingSystem.Api.Features.Auth;
+namespace BankingSystem.Api.Features.Auth.Account;
 
-/* 
-    Register and activation flow. This is where the plaintext is turned into a hash
-        and where the plaintext OTP code is kept away from the response
-*/
-public class AuthService : IAuthService
+// Login, the signed in account and its avatar
+public class AccountService : IAccountService
 {
     private readonly AuthRepository m_repository;
-    private readonly IHostEnvironment m_environment;
-    private readonly ILogger<AuthService> m_logger;
-
     private readonly IConfiguration m_configuration;
-    
 
     private readonly PasswordHasher<string> m_passwordHasher = new PasswordHasher<string>();
 
-    public AuthService(
-        AuthRepository repository,
-        IHostEnvironment environment,
-        ILogger<AuthService> logger,
-        IConfiguration configuration
-    )
+    public AccountService(AuthRepository repository, IConfiguration configuration)
     {
         this.m_repository = repository;
-        this.m_environment = environment;
-        this.m_logger = logger;
         this.m_configuration = configuration;
     }
 
-    public async Task<AccountResponseDto> RegisterAsync(
-        RegisterRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var passwordHash = m_passwordHasher.HashPassword(request.Username, request.Password);
-        return await m_repository.RegisterAsync(
-            request.Username,
-            request.Email,
-            request.PhoneNumber,
-            passwordHash,
-            cancellationToken
-        );
-    }
-
-    public async Task<OtpResponseDto> RequestOtpAsync(
-        RequestOtpDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var issuedOtp = await m_repository.GenerateOtpAsync(
-            request.AccountId,
-            request.Purpose,
-            cancellationToken
-        );
-
-        if (m_environment.IsDevelopment())
-        {
-            m_logger.LogInformation(
-                "Development  OTP code for account {AccountId} and purpose {Purpose} is {OtpCode}",
-                request.AccountId,
-                request.Purpose,
-                issuedOtp.OtpCode
-            );
-        }
-
-        return new OtpResponseDto(issuedOtp.OtpId, issuedOtp.ExpiresAt);
-    }
-
-    public async Task<AccountResponseDto> VerifyOtpAsync (
-        VerifyOtpRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        return await m_repository.VerifyOtpAsync(
-            request.AccountId,
-            request.OtpCode,
-            request.Purpose,
-            cancellationToken
-        );
-    }
-    
-    public async Task<AccountResponseDto> ActivateAsync(
-        ActivateRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        return await m_repository.ActivateAsync(
-            request.AccountId,
-            cancellationToken
-        );
-    }
 
     
     // Checks a login attempt and records it outcome in the login history
@@ -176,58 +97,6 @@ public class AuthService : IAuthService
     }
 
 
-    public async Task<PasswordUpdatedResponseDto> ChangePasswordAsync (
-        long accountId,
-        ChangePasswordRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var account = await m_repository.GetCredentialsByIdAsync(accountId , cancellationToken)
-            ?? throw new ApiException(StatusCodes.Status401Unauthorized , "auth" , "Authentication required");
-
-        // Salted hashes can only be checked here
-
-        var verification = m_passwordHasher.VerifyHashedPassword (
-            account.Username,
-            account.PasswordHash,
-            request.OldPassword
-        );
-
-        if (verification == PasswordVerificationResult.Failed)
-            throw new ApiException(StatusCodes.Status409Conflict , "account" , "Old password is incorrect");
-
-        if (request.NewPassword == request.OldPassword)
-            throw new ApiException(StatusCodes.Status409Conflict , "account" , "New password must differ from old password");
-
-        var newPasswordHash = m_passwordHasher.HashPassword(account.Username , request.NewPassword);
-
-        return await m_repository.ChangePasswordAsync(
-            accountId,
-            account.PasswordHash,
-            newPasswordHash,
-            cancellationToken
-        );
-    }
-
-
-    public async Task<PasswordUpdatedResponseDto> ResetPasswordAsync (
-        ResetPasswordRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        // The hasher never reads its user argument, so no account lookup is needed here:
-        // the proc alone decides whether the account and the code are acceptable
-        var newPasswordHash = m_passwordHasher.HashPassword(string.Empty , request.NewPassword);
-
-        return await m_repository.ResetPasswordAsync(
-            request.AccountId,
-            request.OtpCode,
-            newPasswordHash,
-            cancellationToken
-        );
-    }
-
-
     public async Task<ImageUpdatedResponseDto> ChangeImageAsync (
         long accountId,
         ChangeImageRequestDto request,
@@ -236,25 +105,6 @@ public class AuthService : IAuthService
     {
         return await m_repository.ChangeImageAsync(
             accountId , request.ImageUrl , cancellationToken
-        );
-    }
-
-
-    public async Task<AccountResponseDto> CreateEmployeeAccountAsync (
-        RegisterRequestDto request,
-        CancellationToken cancellationToken
-    )
-    {
-        var passwordHash = m_passwordHasher.HashPassword (
-            request.Username , request.Password
-        );
-
-        return await m_repository.CreateEmployeeAccountAsync (
-            request.Username,
-            request.Email,
-            request.PhoneNumber,
-            passwordHash,
-            cancellationToken
         );
     }
 

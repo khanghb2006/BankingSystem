@@ -18,8 +18,8 @@ Kiểm tên đăng nhập và mật khẩu, ghi lịch sử đăng nhập, cấp
 | `BankingSystem.Api/Features/Auth/Dtos/LoginRequestDto.cs, LoginResponseDto.cs` | Body và response (token + account) |
 | `BankingSystem.Api/Features/Auth/AccountCredentials.cs` | Model nội bộ chứa `PasswordHash` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `GetCredentialsAsync`, `CreateLoginHistoryAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `LoginAsync`, `AuthenticateAsync`, `IssuedToken` |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST login` (đọc IP và User-Agent) |
+| `BankingSystem.Api/Features/Auth/Account/AccountService.cs, IAccountService.cs` | `LoginAsync`, `AuthenticateAsync`, `IssuedToken` |
+| `BankingSystem.Api/Features/Auth/Account/AccountController.cs` | `POST login` (đọc IP và User-Agent) |
 | `BankingSystem.Tests/Features/Auth/LoginTests.cs` | Test LOG-xx |
 
 ## Không được sửa

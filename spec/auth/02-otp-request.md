@@ -18,8 +18,8 @@ Sinh mã OTP theo mục đích (`Register`, `PasswordReset`). Response chỉ có
 | `BankingSystem.Api/Features/Auth/Dtos/RequestOtpDto.cs, OtpResponseDto.cs` | Body và response |
 | `BankingSystem.Api/Features/Auth/IssuedOtp.cs` | Model nội bộ giữ mã OTP, không ra controller |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `GenerateOtpAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `RequestOtpAsync`: chỉ ghi log mã ở môi trường Development |
-| `BankingSystem.Api/Features/Auth/AuthController.cs` | `POST otp` |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationService.cs, IRegistrationService.cs` | `RequestOtpAsync`: chỉ ghi log mã ở môi trường Development |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationController.cs` | `POST otp` |
 | `BankingSystem.Tests/Features/Auth/OtpTests.cs` | Test OTP-xx |
 
 ## Không được sửa

@@ -70,8 +70,8 @@ sequenceDiagram
 
 | File | Trách nhiệm |
 |---|---|
-| [`AuthController.cs`](../../BankingSystem.Api/Features/Auth/AuthController.cs) | Lấy IP (`RemoteIpAddress`) và `User-Agent`. Thiếu thì dùng `"unknown"`. Gọi service, bọc kết quả vào envelope |
-| [`AuthService.cs`](../../BankingSystem.Api/Features/Auth/AuthService.cs) | `AuthenticateAsync`: kiểm mật khẩu, kiểm trạng thái, ghi lịch sử. `IssuedToken`: ký JWT. `Truncate`: cắt chuỗi cho vừa cột |
+| [`AccountController.cs`](../../BankingSystem.Api/Features/Auth/Account/AccountController.cs) | Lấy IP (`RemoteIpAddress`) và `User-Agent`. Thiếu thì dùng `"unknown"`. Gọi service, bọc kết quả vào envelope |
+| [`AccountService.cs`](../../BankingSystem.Api/Features/Auth/Account/AccountService.cs) | `AuthenticateAsync`: kiểm mật khẩu, kiểm trạng thái, ghi lịch sử. `IssuedToken`: ký JWT. `Truncate`: cắt chuỗi cho vừa cột |
 | [`AuthRepository.cs`](../../BankingSystem.Api/Features/Auth/AuthRepository.cs) | `GetCredentialsAsync` (trả `null` khi không có dòng), `CreateLoginHistoryAsync` |
 | [`AccountCredentials.cs`](../../BankingSystem.Api/Features/Auth/AccountCredentials.cs) | Record nội bộ **có chứa hash**, nên nằm ngoài `Dtos/`. Override `ToString` để log không lộ hash |
 | [`LoginRequestDto.cs`](../../BankingSystem.Api/Features/Auth/Dtos/LoginRequestDto.cs) | `Username` tối đa 50, `Password` tối đa 128. Override `ToString` để không log mật khẩu |

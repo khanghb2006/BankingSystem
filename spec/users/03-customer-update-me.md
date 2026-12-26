@@ -16,9 +16,9 @@ Khách sửa một phần hồ sơ; chỉ trường nào gửi mới đổi.
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/UpdateCustomerRequestDto.cs` | Mọi trường tùy chọn; không có CCCD, chi nhánh, id |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `UpdateProfileAsync` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `UpdateProfileAsync`: `dob` tương lai → `400` |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `PUT /api/customers/me` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `UpdateProfileAsync` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | `UpdateProfileAsync`: `dob` tương lai → `400` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `PUT /api/customers/me` |
 | `BankingSystem.Tests/Features/Users/CustomerMeTests.cs` | Test UPD-xx |
 
 ## Không được sửa

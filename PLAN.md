@@ -163,7 +163,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 **Phạm vi:** `Features/Users`. **Dữ liệu:** `sp_create_customer_profile`, `sp_customer_get_profile`, `sp_customer_update_profile`, `sp_customer_search`, `sp_customer_get_summary`, `sp_account_change_image`.
 
 **Interfaces:**
-- Produces: `IUserService` có khả năng "lấy mã khách hàng (CIF) của tài khoản đang đăng nhập". Accounts, Transactions, Loans, Savings dùng nó để biết người gọi là khách hàng nào.
+- Produces: `ICustomerService` có khả năng "lấy mã khách hàng (CIF) của tài khoản đang đăng nhập". Accounts, Transactions, Loans, Savings dùng nó để biết người gọi là khách hàng nào.
 
 **Tiêu chí nghiệm thu:**
 - Khách hàng đã kích hoạt tạo hồ sơ (một lần) → nhận CIF; xem và sửa `/api/customers/me`; đổi ảnh đại diện.
@@ -216,7 +216,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 **Phạm vi:** `Features/Accounts`, `Domain/BankingAccount`. **Dữ liệu:** `sp_bank_account_create`, `sp_bank_account_get_details`, `sp_bank_account_search`, `sp_bank_account_update_status`.
 
 **Interfaces:**
-- Consumes: `ICurrentUser` (Task 4), `IUserService` (Task 6).
+- Consumes: `ICurrentUser` (Task 4), `ICustomerService` (Task 6).
 - Produces: `IAccountService.EnsureOwnedAsync(bankAccountId)`: ném lỗi `403` nếu tài khoản không thuộc khách hàng đang đăng nhập. Task 10, 11, 13, 16 dùng.
 
 **Tiêu chí nghiệm thu:**

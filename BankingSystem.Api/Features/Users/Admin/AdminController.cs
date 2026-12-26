@@ -1,11 +1,12 @@
 using BankingSystem.Api.Common;
+using BankingSystem.Api.Features.Auth.Registration;
 using BankingSystem.Api.Features.Auth.Dtos;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Data;
 
-namespace BankingSystem.Api.Features.Auth;
+namespace BankingSystem.Api.Features.Users.Admin;
 
 /*
     Operations only an Admin may perform. The role is checked by the 
@@ -17,11 +18,11 @@ namespace BankingSystem.Api.Features.Auth;
 public class AdminController : ControllerBase
 {
     
-    private readonly IAuthService m_authService;
+    private readonly IRegistrationService m_registrationService;
 
-    public AdminController (IAuthService authService)
+    public AdminController (IRegistrationService registrationService)
     {
-        this.m_authService = authService;
+        this.m_registrationService = registrationService;
     }
 
 
@@ -36,7 +37,7 @@ public class AdminController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var account = await m_authService.CreateEmployeeAccountAsync (
+        var account = await m_registrationService.CreateEmployeeAccountAsync (
             request , cancellationToken  
         );
 

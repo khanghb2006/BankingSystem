@@ -15,9 +15,9 @@ Bước 1 của việc tuyển nhân viên: tài khoản `Employee` / `Active`, 
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Auth/AdminController.cs` | Mới; `[Authorize(Roles = "Admin")]` trên cả class, route `api/admin` |
+| `BankingSystem.Api/Features/Users/Admin/AdminController.cs` | Mới; `[Authorize(Roles = "Admin")]` trên cả class, route `api/admin` |
 | `BankingSystem.Api/Features/Auth/AuthRepository.cs` | `CreateEmployeeAccountAsync` |
-| `BankingSystem.Api/Features/Auth/AuthService.cs, IAuthService.cs` | `CreateEmployeeAccountAsync`: băm mật khẩu như đăng ký |
+| `BankingSystem.Api/Features/Auth/Registration/RegistrationService.cs, IRegistrationService.cs` | `CreateEmployeeAccountAsync`: băm mật khẩu như đăng ký |
 | `BankingSystem.Tests/Features/Auth/AdminEmployeeAccountTests.cs` | Test ADM-xx |
 
 ## Không được sửa

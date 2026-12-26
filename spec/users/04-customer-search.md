@@ -16,10 +16,10 @@ Nhân viên tìm khách theo CCCD hoặc họ tên, nhận danh sách tóm tắt
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/CustomerSummaryResponseDto.cs` | Dòng tóm tắt |
-| `BankingSystem.Api/Features/Users/UserRepository.cs` | `SearchAsync`, `ToCustomerSummary` |
-| `BankingSystem.Api/Features/Users/UserService.cs, IUserService.cs` | `SearchAsync`: không tiêu chí → `400` |
-| `BankingSystem.Api/Features/Users/UserController.cs` | `GET /api/customers?citizenId=&fullName=` |
-| `BankingSystem.Tests/Features/Users/CustomerProfileTests.cs` | Test SRC-xx |
+| `BankingSystem.Api/Features/Users/Customers/CustomerRepository.cs` | `SearchAsync`, `ToCustomerSummary` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerService.cs, ICustomerService.cs` | `SearchAsync`: không tiêu chí → `400` |
+| `BankingSystem.Api/Features/Users/Customers/CustomerController.cs` | `GET /api/customers?citizenId=&fullName=` |
+| `BankingSystem.Tests/Features/Users/CustomerLookupTests.cs` | Test SRC-xx |
 
 ## Không được sửa
 

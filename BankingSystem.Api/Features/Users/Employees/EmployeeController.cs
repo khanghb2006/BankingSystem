@@ -4,7 +4,7 @@ using BankingSystem.Api.Features.Users.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
-namespace BankingSystem.Api.Features.Users;
+namespace BankingSystem.Api.Features.Users.Employees;
 
 // Employee profile endpoints. Management operations are Admin only,
 //      the /me endpoints belong to the signed in Employee
@@ -13,12 +13,12 @@ namespace BankingSystem.Api.Features.Users;
 [Route("api/employees")]
 public class EmployeeController : ControllerBase
 {
-    private readonly IUserService m_userService;
+    private readonly IEmployeeService m_employeeService;
     private readonly ICurrentUser m_currentUser;
 
-    public EmployeeController (IUserService userService , ICurrentUser currentUser)
+    public EmployeeController (IEmployeeService employeeService , ICurrentUser currentUser)
     {
-        this.m_userService = userService;
+        this.m_employeeService = employeeService;
         this.m_currentUser = currentUser;
     }
 
@@ -31,7 +31,7 @@ public class EmployeeController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService.CreateEmployeeProfileAsync (
+        var profile = await m_employeeService.CreateProfileAsync (
             request, cancellationToken
         );
 
@@ -48,7 +48,7 @@ public class EmployeeController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService.GetEmployeeProfileAsync(
+        var profile = await m_employeeService.GetProfileAsync(
             m_currentUser.AccountId , cancellationToken
         );
 
@@ -64,7 +64,7 @@ public class EmployeeController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var profile = await m_userService.UpdateEmployeeProfileAsync(
+        var profile = await m_employeeService.UpdateProfileAsync(
             m_currentUser.AccountId , request , cancellationToken
         );
 
