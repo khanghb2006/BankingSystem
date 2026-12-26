@@ -42,4 +42,17 @@ public interface IUserService
         CreateEmployeeRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<EmployeeResponseDto> GetEmployeeProfileAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    );
+
+
+    Task<EmployeeResponseDto> UpdateEmployeeProfileAsync (
+        long accountId,
+        UpdateEmployeeRequestDto reuest,
+        CancellationToken cancellationToken
+    );
 }

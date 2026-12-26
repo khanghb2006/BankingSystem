@@ -183,6 +183,55 @@ public class UserRepository
     }
 
 
+    // dbo.sp_employee_get_profile
+    public async Task<EmployeeResponseDto?> GetEmployeeProfileAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_get_profile",
+            parameters,
+            cancellationToken
+        );
+
+        if (rows.Count == 0) return null;
+
+        return ToEmployee(rows[0]);
+    }
+
+
+    // dbo.sp_employee_update_profile : null parameter mean keep the current value
+    public async Task<EmployeeResponseDto>UpdateEmployeeProfileAsync (
+        long accountId,
+        UpdateEmployeeRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@full_name"] = request.FullName,
+            ["@dob"] = request.Dob?.ToDateTime(TimeOnly.MinValue),
+            ["@gender"] = request.Gender,
+            ["@address"] = request.Address
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_update_profile",
+            parameters,
+            cancellationToken
+        );
+
+        return ToEmployee(rows[0]);
+    }
+
+
     private static CustomerSummaryResponseDto ToCustomerSummary (ResultRow row)
     {
         return new CustomerSummaryResponseDto (

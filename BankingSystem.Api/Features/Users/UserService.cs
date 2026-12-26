@@ -117,5 +117,34 @@ public class UserService : IUserService
     }
 
 
-    
+    public async Task<EmployeeResponseDto>GetEmployeeProfileAsync (
+        long accountId,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.GetEmployeeProfileAsync (accountId , cancellationToken)
+        ?? throw new ApiException (
+            StatusCodes.Status404NotFound , "employee" , "Employee profile does not exitst"
+        );
+    }
+
+
+    public async Task<EmployeeResponseDto> UpdateEmployeeProfileAsync (
+        long accountId,
+        UpdateEmployeeRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        if (request.Dob is not null && request.Dob.Value > 
+            DateOnly.FromDateTime(DateTime.Today))
+                throw new ApiException(
+                    StatusCodes.Status400BadRequest,
+                    "validation" , "Date of birth cannot be in the future"
+                );
+
+        return await m_repository.UpdateEmployeeProfileAsync (
+            accountId , request , cancellationToken
+        );
+
+    }
 }
