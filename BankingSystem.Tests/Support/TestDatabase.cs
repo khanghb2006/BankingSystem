@@ -174,6 +174,16 @@ public class TestDatabase
     }
 
 
+    // Proves a refused request left no employee profile behind
+    public async Task<int> CountEmployeeProfilesAsync(long accountId)
+    {
+        return await ScalarAsync<int> (
+            "SELECT COUNT(*) FROM Employee WHERE account_id = @accountId",
+            accountId
+        );
+    }
+
+
     public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);
