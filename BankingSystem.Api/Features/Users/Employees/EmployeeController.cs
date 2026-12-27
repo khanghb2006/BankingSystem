@@ -70,4 +70,24 @@ public class EmployeeController : ControllerBase
 
         return ApiResponse<EmployeeResponseDto>.Ok(profile);
     }
+
+
+    // PUT api/employees/{accountId}/position : Admin changes the position of any employee
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{accountId:long}/position")]
+    public async Task<ApiResponse<EmployeeResponseDto>> UpdatePosition(
+        long accountId,
+        [FromBody] UpdateEmployeePositionRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_employeeService.UpdatePositionAsync (
+            accountId , request , cancellationToken
+        );
+
+        return ApiResponse<EmployeeResponseDto>.Ok (
+            profile , "Employee position updated"
+        );
+
+    }
 }

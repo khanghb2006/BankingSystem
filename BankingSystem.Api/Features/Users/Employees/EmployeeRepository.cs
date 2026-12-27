@@ -111,4 +111,27 @@ public class EmployeeRepository
             UpdatedAt: row.Get<DateTime?>("updated_at")
         );
     }
+
+
+    // dbo.sp_employee_update_position
+    public async Task<EmployeeResponseDto> UpdatePositionAsync (
+        long accountId,
+        UpdateEmployeePositionRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@new_position"] = request.Position
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_update_position",
+            parameters,
+            cancellationToken
+        );
+
+        return ToEmployee(rows[0]);
+    }
 }

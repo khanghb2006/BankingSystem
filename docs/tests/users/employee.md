@@ -10,8 +10,9 @@ Mỗi endpoint một nhóm mã:
 | `EMP` | `POST /api/employees` (bước 2: tạo hồ sơ nhân viên) | `Admin` |
 | `EPF` | `GET /api/employees/me` (xem hồ sơ của mình) | `Employee` |
 | `EUP` | `PUT /api/employees/me` (sửa hồ sơ của mình) | `Employee` |
+| `EPO` | `PUT /api/employees/{accountId}/position` (đổi chức vụ) | `Admin` |
 
-Đổi chức vụ / trạng thái / chi nhánh, tìm kiếm nhân viên thêm vào đây khi làm tới.
+Đổi trạng thái / chi nhánh, tìm kiếm nhân viên thêm vào đây khi làm tới.
 
 ## Điểm cốt lõi của cả file
 
@@ -37,6 +38,8 @@ Mỗi endpoint một nhóm mã:
 - `gender` đúng một trong `Male`, `Female`, `Other`.
 - **Không có** `branchId`, `position`, `status`, `citizenId`, `accountId`: nhân viên không tự đổi được.
 
+**Đổi chức vụ** (`UpdateEmployeePositionRequestDto`): chỉ có `position`, bắt buộc, không rỗng, tối đa 50 ký tự. **Không** hard-code danh sách chức vụ ở API: bảng `EmployeePosition` là nguồn sự thật, proc `sp_employee_update_position` kiểm giá trị. `accountId` nằm trong URL.
+
 ## Hành vi của API
 
 | Tình huống | HTTP | `error.code` / `domain` |
@@ -51,6 +54,11 @@ Mỗi endpoint một nhóm mã:
 | Xem `/me`: chưa có hồ sơ | `404` | `404` / `employee` |
 | Sửa `/me`: không gửi trường nào | `409` | `86002` / `employee` |
 | Sửa `/me`: chưa có hồ sơ | `409` | `86003` / `employee` |
+| Đổi chức vụ: token không phải `Admin` (kể cả chính nhân viên đó) | `403` | `403` / `auth` |
+| Đổi chức vụ: `accountId` không tồn tại | `404` (message chứa `Invalid`) | `85000` / `employee` |
+| Đổi chức vụ: tài khoản không phải `Employee` | `409` | `85001` / `employee` |
+| Đổi chức vụ: chức vụ không có trong bảng `EmployeePosition` | `404` (message chứa `Invalid`) | `85002` / `employee` |
+| Đổi chức vụ: chưa có hồ sơ nhân viên | `409` | `85003` / `employee` |
 | Dữ liệu sai định dạng | `400` | `400` / `validation` |
 | Thành công | `200` | — |
 
@@ -68,7 +76,9 @@ Mỗi endpoint một nhóm mã:
 | Admin tạo tài khoản + hồ sơ nhân viên → nhân viên đăng nhập được với vai trò `Employee` | ADM-01, ADM-02, EMP-01, EMP-03 |
 | Khách hàng hoặc nhân viên gọi các thao tác quản lý → `403` | ADM-10, ADM-11, EMP-14, EMP-15 |
 | Nhân viên xem và sửa hồ sơ của chính mình | EPF-01, EPF-06, EUP-01 → EUP-04, EUP-06 |
-| Đổi chức vụ, trạng thái, chi nhánh → phản ánh đúng khi xem lại | *(chưa làm)* |
+| Đổi chức vụ → phản ánh đúng khi xem lại | EPO-01, EPO-02 |
+| Khách hàng hoặc nhân viên gọi đổi chức vụ → `403` | EPO-08 |
+| Đổi trạng thái, chi nhánh → phản ánh đúng khi xem lại | *(chưa làm)* |
 | Nhân viên chuyển khách hàng sang chi nhánh khác | *(chưa làm)* |
 
 ## 1. Tạo tài khoản thành công — `POST /api/admin/employee-accounts`
@@ -193,6 +203,43 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, hồ sơ kh�
 | EUP-14 | `dob` ngày mai; `dob` sai định dạng (`25/12/2000`) | `400` | ★ | [x] |
 | EUP-15 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
 
+## 11. Đổi chức vụ thành công — `PUT /api/employees/{accountId}/position`
+
+Tiền điều kiện: nhân viên đã có hồ sơ (chức vụ ban đầu `Teller`), Admin đã đăng nhập.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EPO-01 | Admin đổi `Teller` → `Loan Officer` | `200`, `data.position = "Loan Officer"`; `accountId` đúng URL; `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `fullName`, `branchId`, `status` giữ nguyên; `updatedAt` có giá trị | ★ | [x] |
+| EPO-02 | Sau EPO-01, nhân viên đó đăng nhập và `GET /api/employees/me` | `data.position = "Loan Officer"` | ★ | [x] |
+| EPO-03 | Lần lượt cả bốn `position` hợp lệ | `200`, `data.position` đúng giá trị gửi | ○ | [x] |
+| EPO-04 | Đổi sang đúng chức vụ đang giữ (`Teller` → `Teller`) | `200`, `data.position = "Teller"` | ○ | [x] |
+| EPO-05 | Body gửi thêm `branchId`, `status` | `200`, `branchId` và `status` **không đổi** (DTO bỏ qua) | ★ | [x] |
+| EPO-06 | Đổi chức vụ nhân viên A, nhân viên B cùng có hồ sơ | Chỉ A đổi; B vẫn `Teller` | ★ | [x] |
+
+## 12. Đổi chức vụ bị từ chối
+
+Mọi ca: chức vụ của nhân viên không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EPO-07 | Không có header `Authorization` | `401` | ★ | [x] |
+| EPO-08 | Token `Employee` (chính nhân viên đó); token `Customer` | `403`, domain `auth` | ★ | [x] |
+| EPO-09 | Token bị sửa | `401` | ○ | [x] |
+| EPO-10 | `accountId` không tồn tại | `404`, `85000` / `employee` | ★ | [x] |
+| EPO-11 | `accountId` của tài khoản `Customer` | `409`, `85001` / `employee` | ★ | [x] |
+| EPO-12 | Tài khoản `Employee` chưa có hồ sơ | `409`, `85003` / `employee` | ★ | [x] |
+| EPO-13 | `position` không có trong bảng (`Director`) | `404`, `85002` / `employee` | ★ | [x] |
+
+## 13. Đổi chức vụ: dữ liệu sai
+
+Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chức vụ không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EPO-14 | Body `{}`; `position` là `null`; chuỗi rỗng; chỉ khoảng trắng | `400` | ★ | [x] |
+| EPO-15 | `position` 51 ký tự | `400` | ★ | [x] |
+| EPO-16 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
+
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 
 1. **Tài khoản `admin` trong seed có hash giả** (`'hashed_password_here'`) nên không đăng nhập được. Đã chốt: test đổi role của một tài khoản mới sang `Admin`, không dùng tài khoản seed.
@@ -203,6 +250,6 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, hồ sơ kh�
 
 ## Không test ở phần này
 
-- Đổi chức vụ, trạng thái, chi nhánh; tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
+- Đổi trạng thái, chi nhánh; tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
 - Admin khoá / mở khoá tài khoản (`PUT /api/admin/accounts/{id}/status`): thuộc phần quản lý tài khoản sau.
 - Hai request cùng username, hoặc cùng `accountId` khi tạo hồ sơ, chạy song song: có thể chạm ràng buộc `UNIQUE` thay vì mã lỗi của proc. Ghi nhận, xử lý ở Task 11.

@@ -62,4 +62,16 @@ public class EmployeeService : IEmployeeService
         );
 
     }
+
+
+    public async Task<EmployeeResponseDto> UpdatePositionAsync (
+        long accountId,
+        UpdateEmployeePositionRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.UpdatePositionAsync (
+            accountId , request , cancellationToken
+        );
+    }
 }

@@ -22,4 +22,11 @@ public interface IEmployeeService
         UpdateEmployeeRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<EmployeeResponseDto> UpdatePositionAsync (
+        long accountId,
+        UpdateEmployeePositionRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

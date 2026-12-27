@@ -15,7 +15,7 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Users/Dtos/UpdateEmployeePositionRequestDto.cs` | Mới; một trường `Position` bắt buộc, đúng một trong `Manager`, `Teller`, `Loan Officer`, `Customer Service` (regex như `CreateEmployeeRequestDto`) |
+| `BankingSystem.Api/Features/Users/Dtos/UpdateEmployeePositionRequestDto.cs` | Mới; một trường `Position` `[Required, MaxLength(50)]` (khớp `@new_position VARCHAR(50)`). **Không** hard-code danh sách chức vụ: bảng `EmployeePosition` là nguồn sự thật, proc kiểm bằng `fn_employee_validate_position` |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `UpdatePositionAsync`: gọi `dbo.sp_employee_update_position`, trả `EmployeeResponseDto` (dùng lại cách map của `CreateProfileAsync`) |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `UpdatePositionAsync`: chuyển tiếp xuống repository |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `PUT {accountId:long}/position` `[Authorize(Roles = "Admin")]` |
@@ -29,7 +29,8 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 - Proc `sp_employee_update_position` và hàm `fn_employee_validate_position`
 - Mọi file `.sql` không nằm trong bảng trên (proc là nguồn sự thật, không đổi để chiều code).
 - Mọi feature, spec và test khác; `Program.cs` và `Common/` (mã `85000–85003` đã nằm trong dải `employee` của `SqlErrorCatalog`, không cần thêm).
-- Thêm thư viện, interface, abstraction "để sau dùng" (không tách chung regex chức vụ với DTO tạo hồ sơ).
+- Thêm thư viện, interface, abstraction "để sau dùng".
+- Regex chức vụ trong `CreateEmployeeRequestDto` (spec 06): ngoài phạm vi, nếu bỏ thì làm commit `refactor` riêng và sửa EMP-20.
 
 ## Proc
 
@@ -39,7 +40,7 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 |---|---|---|
 | `85000` | `accountId` không tồn tại | `404` (message bắt đầu `Invalid`) |
 | `85001` | Tài khoản không có role `Employee` | `409` |
-| `85002` | Chức vụ không có trong bảng `EmployeePosition` | `409` (thực tế chặn ở DTO nên ra `400` trước khi tới proc) |
+| `85002` | Chức vụ không có trong bảng `EmployeePosition` | `404` (message `Invalid position.` chứa `Invalid`, theo `ApiExceptionHandler`) |
 | `85003` | Không có hồ sơ nhân viên để cập nhật | `409` |
 
 ## Endpoint
@@ -51,7 +52,8 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 ## Quy tắc
 
 - Không có token → `401`; token `Employee` hoặc `Customer` → `403`.
-- `position` thiếu, rỗng hoặc ngoài bốn giá trị hợp lệ → `400` (`validation`).
+- `position` thiếu, rỗng hoặc dài hơn 50 ký tự → `400` (`validation`).
+- `position` không có trong bảng `EmployeePosition` → `404` / `85002`. Thêm chức vụ mới chỉ cần thêm một dòng vào bảng, API không đổi.
 - `accountId` không tồn tại → `404` / `85000`; tài khoản không phải `Employee` → `409` / `85001`; chưa có hồ sơ → `409` / `85003`.
 - Đổi sang đúng chức vụ đang giữ vẫn là `200` (proc không từ chối).
 - Body có thêm `branchId`, `status`... bị bỏ qua.
@@ -61,7 +63,7 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 
 - [ ] Admin đổi chức vụ → response có `position` mới; nhân viên đăng nhập `GET /me` thấy giá trị mới
 - [ ] Nhân viên hoặc khách hàng gọi → `403`
-- [ ] Chức vụ ngoài danh sách → `400`
+- [ ] Chức vụ ngoài bảng `EmployeePosition` → `404` / `85002`; thiếu hoặc rỗng → `400`
 - [ ] Các mã `85000`, `85001`, `85003` ra đúng HTTP và `domain = employee`
 
 ## Ca test
