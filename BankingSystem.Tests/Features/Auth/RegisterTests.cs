@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BankingSystem.Tests;
 
 /*
-    Integration tests for POST /api/auth/register base on (docs/test/register.md)
+    Integration tests for POST /api/auth/register base on (docs/tests/auth/register.md)
     Calling the real API against the seeded database
 */
 public class RegisterTests : IClassFixture<WebApplicationFactory<Program>>

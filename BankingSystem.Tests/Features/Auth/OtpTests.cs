@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BankingSystem.Tests;
 
 /*
-    Integration test for POST "/api/auth/otp base on docs/test/api.md)
+    Integration test for POST "/api/auth/otp base on docs/tests/auth/otp.md)
 */
 
 public class OtpTests : IClassFixture<WebApplicationFactory<Program>>

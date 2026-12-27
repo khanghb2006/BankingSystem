@@ -184,6 +184,16 @@ public class TestDatabase
     }
 
 
+    // The employee response does not carry the address, so tests read it from the table
+    public async Task<string> GetEmployeeAddressAsync(long accountId)
+    {
+        return await ScalarAsync<string> (
+            "SELECT address FROM Employee WHERE account_id = @accountId",
+            accountId
+        );
+    }
+
+
     public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);

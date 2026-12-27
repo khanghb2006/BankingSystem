@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BankingSystem.Tests;
 
-// Integration tests for changing the avatar URL (Task 6), based on docs/test/profile.md section 8
+// Integration tests for changing the avatar URL (Task 6), based on docs/tests/users/customer.md section 8
 public class ImageTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string ImageUrl = "/api/auth/me/image";

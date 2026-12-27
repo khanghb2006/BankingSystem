@@ -12,8 +12,8 @@ Người dùng **học backend C#** qua project này. Mục tiêu là họ hiể
 | Quy tắc                           | Chi tiết                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Không sửa code của người dùng** | Kể cả refactor hay đổi phong cách (ví dụ đổi constructor): chỉ liệt kê file cần sửa, chỉ chỗ sửa và cách sửa để người dùng tự gõ. Không dùng `git checkout` / `git restore` để hoàn tác vì sẽ mất thay đổi chưa commit của họ.                                                                                                                                                                                            |
-| **Không tự commit**               | Agent không chạy `git add`, `git commit`, `git push`, `git reset`, `git rebase`, `git switch`, `git merge`, không mở hay merge PR. Khi xong một bước chỉ gợi ý lệnh (kèm message) trong chat để người dùng tự gõ. Quy trình branch + PR: §5.1.                                                                                                                                                                            |
-| **Quy tắc viết code**             | Các code thuộc trong phạm vi core (trong thư mục BankingSystem.Api) thì gửi lên khung chat giúp tôi còn code về test(trong thư mục BankingSystem.Test) thì ghi thẳng vào file với mỗi lần làm chỉ từ 1 - 2 file (lượng diff không quá to) để tôi có thể review được. Đảm bảo các code được viết ra phải abstract và clean (kèm theo comment tiếng anh ngắn gọn súc tích). Tài liệu (`.md`) thì được ghi khi được yêu cầu. **Thứ tự: người dùng gõ xong code `BankingSystem.Api` rồi agent mới viết test; không viết test trước khi code API xong.** |
+| **Commit phải hỏi trước**         | Agent chỉ `git commit` sau khi người dùng đồng ý (nói rõ file và message). Message **không có** `Co-Authored-By`. Không tự `push`, `reset`, `rebase`, `switch`, `merge`, không mở hay merge PR. Quy trình branch + PR: §5.1. Chi tiết: `.claude/rules/git-workflow.md`. |
+| **Quy tắc viết code**             | Các code thuộc trong phạm vi core (trong thư mục BankingSystem.Api) thì gửi lên khung chat giúp tôi còn code về test(trong thư mục BankingSystem.Test) thì ghi thẳng vào file với mỗi lần làm chỉ từ 1 - 2 file (lượng diff không quá to) để tôi có thể review được. Đảm bảo các code được viết ra phải abstract và clean (kèm theo comment tiếng anh ngắn gọn súc tích). **Trước khi viết code test, ghi các ca test vào `docs/tests/<module>/`.** Tài liệu (`.md`) khác thì được ghi khi được yêu cầu. **Thứ tự: người dùng gõ xong code `BankingSystem.Api` rồi agent mới viết test; không viết test trước khi code API xong.** |
 | **Giải thích trước, code sau**    | Mỗi đoạn code đi kèm phải clean và abstract: nó làm gì, vì sao viết vậy, thuộc task nào trong `PLAN.md`. Giải thích cú pháp C# mới (record, async/await, nullable, LINQ). Giải thích thêm các hàm kế thừa lạ hoặc những kiểu dữ liệu lạ                                                                                                                                                                                   |
 | **Comment kiểu doanh nghiệp**     | Comment nói _mục đích_ (vì sao), không diễn giải từng dòng. Code sạch, đặt tên rõ ràng, không viết tắt khó hiểu. Viết bằng tiếng anh                                                                                                                                                                                                                                                                                      |
 | **Đi đúng thứ tự task**           | Không làm trước task sau. Không thêm thư viện, interface, abstraction "để sau dùng".                                                                                                                                                                                                                                                                                                                                      |
@@ -33,7 +33,9 @@ Người dùng **học backend C#** qua project này. Mục tiêu là họ hiể
 | `database/src/<module>/*.sql`     | Stored procedure: **tên tham số, cột trả về, mã lỗi**                                 |
 | `database/src/view/*.sql`         | View: danh sách cột để viết `ResponseDto`                                             |
 | `database/deploy.ps1`             | Xoá và dựng lại DB từ đầu                                                             |
-| `docs/`                           | SRS, system design, pipeline, API contract                                            |
+| `docs/`                           | `requirements/`, `architecture/`, `api/`, `database/`, `tests/<module>/`, `process/`, `guides/` (xem `docs/README.md`) |
+| `spec/<module>/NN-<slug>.md`      | Spec nhỏ, mỗi spec một commit: file được đụng / không được sửa (xem `spec/README.md`) |
+| `.claude/`                        | Quy tắc cho agent (`rules/`), skill `reviewer`, cấu hình                              |
 
 ---
 
@@ -44,11 +46,11 @@ Người dùng **học backend C#** qua project này. Mục tiêu là họ hiể
 3. **Chỉ `Data/` dùng `Microsoft.Data.SqlClient`.**
 4. **Phụ thuộc giữa feature đi qua interface:** feature A gọi `IBService`, không gọi `BRepository`.
 5. **Tên tham số proc:** luôn mở file `.sql` để lấy đúng tên (`@branch_name`…), không đoán. Vài file có tên gõ sai sẵn (`customer_create_profie.sql`); tên proc thật nằm trong câu `CREATE OR ALTER PROCEDURE`.
-6. **Định dạng dữ liệu theo [`docs/api_contract.md`](docs/api_contract.md):** tiền là chuỗi 2 chữ số lẻ, ngày không offset, enum đúng chuỗi gốc, id `NCHAR` phải `.Trim()`.
+6. **Định dạng dữ liệu theo [`docs/api/api_contract.md`](docs/api/api_contract.md):** tiền là chuỗi 2 chữ số lẻ, ngày không offset, enum đúng chuỗi gốc, id `NCHAR` phải `.Trim()`.
 7. **Không bao giờ trả ra client:** `password_hash`, `cvv_hash`, `otp_code`. Số thẻ đầy đủ chỉ trong response phát hành thẻ.
 8. **Proc mới:** viết `dbo.sp_xxx` (thiếu `dbo.` sẽ lỗi Msg 208 khi deploy DB mới), mã `THROW` 6 chữ số ≥ 50000.
 9. **Constructor kiểu truyền thống, không dùng primary constructor.** Class khai báo `private readonly` field **tiền tố `m_`** + constructor tường minh, gán bằng `this.` (`private readonly IXRepository m_repository;` / `public XService(IXRepository repository) { this.m_repository = repository; }`); dùng `m_repository` ở mọi chỗ khác trong class. Property viết getter tường minh (`get { return errorNumber; }`), không dùng `{ get; }` rút gọn. Constructor class con gọi class cha bằng `: base(...)` khi cần. Không viết `class X(IDep dep)`. Riêng `record` (DTO, entity) vẫn dùng cú pháp positional bình thường.
-10. **Kiểm chứng thật:** "build được" chưa phải là xong. Phải đạt tiêu chí nghiệm thu của task và Definition of Done ([`docs/pipeline.md`](docs/pipeline.md) §3.2). Sửa DB thì chạy `pwsh -File database/deploy.ps1 -Seed`; "chạy được trong SSMS" không phải là bằng chứng.
+10. **Kiểm chứng thật:** "build được" chưa phải là xong. Phải đạt tiêu chí nghiệm thu của task và Definition of Done ([`docs/architecture/pipeline.md`](docs/architecture/pipeline.md) §3.2). Sửa DB thì chạy `pwsh -File database/deploy.ps1 -Seed`; "chạy được trong SSMS" không phải là bằng chứng.
 
 ---
 
@@ -72,7 +74,7 @@ dotnet run --project BankingSystem.Api        # chạy API, mở /swagger
 4. **Viết test** theo tiêu chí nghiệm thu của task, **chỉ sau khi người dùng gõ xong code `BankingSystem.Api`** (agent không viết test trước). Test là bắt buộc. Nếu task có `docs/test/<tên>.md` thì viết bảng ca test trong file đó trước, rồi viết test đúng theo các mã ca.
 5. **Chạy** `deploy.ps1 -Seed` + `dotnet test` cho tới khi xanh.
 6. **Tự giải thích lại** bằng lời: "file này làm gì, vì sao cần nó". Không nói được nghĩa là chưa hiểu.
-7. **Commit**: agent gợi ý lệnh với message trong task, người dùng tự chạy; sau đó đánh dấu `- [x]` trong `PLAN.md`.
+7. **Commit**: agent hỏi người dùng trước; được đồng ý mới commit, message không có `Co-Authored-By`. Sau đó đánh dấu `- [x]` trong `PLAN.md`.
 8. **Pull request + merge** (từ Task 5): xem §5.1.
 
 ### 5.1 Branch và pull request (từ Task 5)

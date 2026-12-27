@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BankingSystem.Tests;
 
-// Integration tests for POST /api/admin/employee-accounts, based on docs/test/admin_employee.md
+// Integration tests for POST /api/admin/employee-accounts, based on docs/tests/users/employee.md
 public class AdminEmployeeAccountTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string Url = "/api/admin/employee-accounts";
