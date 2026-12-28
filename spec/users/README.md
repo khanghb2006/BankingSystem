@@ -13,7 +13,7 @@
 | [07-employee-get-me](07-employee-get-me.md) | Nhân viên xem hồ sơ của mình | 7 | Xong | 06 |
 | [08-employee-update-me](08-employee-update-me.md) | Nhân viên sửa hồ sơ của mình | 7 | Xong | 07 |
 | [09-employee-update-position](09-employee-update-position.md) | Admin đổi chức vụ nhân viên | 7 | Xong | 06, 07 |
-| [10-employee-update-status](10-employee-update-status.md) | Admin đổi trạng thái nhân viên | 7 | Chưa làm | 06, 07 |
+| [10-employee-update-status](10-employee-update-status.md) | Admin đổi trạng thái nhân viên | 7 | Xong | 06, 07 |
 | [11-employee-assign-branch](11-employee-assign-branch.md) | Admin chuyển chi nhánh cho nhân viên | 7 | Chưa làm | 06, 07 |
 | [12-employee-search](12-employee-search.md) | Admin xem danh sách tóm tắt nhân viên | 7 | Chưa làm | 06, 07 |
 | [13-customer-assign-branch](13-customer-assign-branch.md) | Nhân viên chuyển chi nhánh cho khách hàng | 7 | Chưa làm | 06, 07, 11 |
