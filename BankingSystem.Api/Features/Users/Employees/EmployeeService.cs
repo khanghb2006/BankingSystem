@@ -74,4 +74,16 @@ public class EmployeeService : IEmployeeService
             accountId , request , cancellationToken
         );
     }
+
+
+    public async Task<EmployeeResponseDto> UpdateStatusAsync (
+        long accountId,
+        UpdateEmployeeStatusRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.UpdateStatusAsync (
+            accountId , request , cancellationToken
+        );
+    }
 }

@@ -11,8 +11,9 @@ Mỗi endpoint một nhóm mã:
 | `EPF` | `GET /api/employees/me` (xem hồ sơ của mình) | `Employee` |
 | `EUP` | `PUT /api/employees/me` (sửa hồ sơ của mình) | `Employee` |
 | `EPO` | `PUT /api/employees/{accountId}/position` (đổi chức vụ) | `Admin` |
+| `EST` | `PUT /api/employees/{accountId}/status` (đổi trạng thái làm việc) | `Admin` |
 
-Đổi trạng thái / chi nhánh, tìm kiếm nhân viên thêm vào đây khi làm tới.
+Đổi chi nhánh, tìm kiếm nhân viên thêm vào đây khi làm tới.
 
 ## Điểm cốt lõi của cả file
 
@@ -40,6 +41,8 @@ Mỗi endpoint một nhóm mã:
 
 **Đổi chức vụ** (`UpdateEmployeePositionRequestDto`): chỉ có `position`, bắt buộc, không rỗng, tối đa 50 ký tự. **Không** hard-code danh sách chức vụ ở API: bảng `EmployeePosition` là nguồn sự thật, proc `sp_employee_update_position` kiểm giá trị. `accountId` nằm trong URL.
 
+**Đổi trạng thái** (`UpdateEmployeeStatusRequestDto`): chỉ có `status`, bắt buộc, không rỗng, tối đa 20 ký tự. Danh sách trạng thái (`Active`, `On Leave`, `Resigned`) nằm trong bảng lookup, API không hard-code. `accountId` nằm trong URL.
+
 ## Hành vi của API
 
 | Tình huống | HTTP | `error.code` / `domain` |
@@ -59,6 +62,11 @@ Mỗi endpoint một nhóm mã:
 | Đổi chức vụ: tài khoản không phải `Employee` | `409` | `85001` / `employee` |
 | Đổi chức vụ: chức vụ không có trong bảng `EmployeePosition` | `404` (message chứa `Invalid`) | `85002` / `employee` |
 | Đổi chức vụ: chưa có hồ sơ nhân viên | `409` | `85003` / `employee` |
+| Đổi trạng thái: token không phải `Admin` (kể cả chính nhân viên đó) | `403` | `403` / `auth` |
+| Đổi trạng thái: `accountId` không tồn tại | `404` (message chứa `Invalid`) | `87000` / `employee` |
+| Đổi trạng thái: tài khoản không phải `Employee` | `409` | `87001` / `employee` |
+| Đổi trạng thái: trạng thái không có trong bảng lookup | `404` (message chứa `Invalid`) | `87002` / `employee` |
+| Đổi trạng thái: chưa có hồ sơ nhân viên | `409` | `87003` / `employee` |
 | Dữ liệu sai định dạng | `400` | `400` / `validation` |
 | Thành công | `200` | — |
 
@@ -78,7 +86,9 @@ Mỗi endpoint một nhóm mã:
 | Nhân viên xem và sửa hồ sơ của chính mình | EPF-01, EPF-06, EUP-01 → EUP-04, EUP-06 |
 | Đổi chức vụ → phản ánh đúng khi xem lại | EPO-01, EPO-02 |
 | Khách hàng hoặc nhân viên gọi đổi chức vụ → `403` | EPO-08 |
-| Đổi trạng thái, chi nhánh → phản ánh đúng khi xem lại | *(chưa làm)* |
+| Đổi trạng thái → phản ánh đúng khi xem lại | EST-01, EST-02 |
+| Khách hàng hoặc nhân viên gọi đổi trạng thái → `403` | EST-09 |
+| Đổi chi nhánh → phản ánh đúng khi xem lại | *(chưa làm)* |
 | Nhân viên chuyển khách hàng sang chi nhánh khác | *(chưa làm)* |
 
 ## 1. Tạo tài khoản thành công — `POST /api/admin/employee-accounts`
@@ -240,6 +250,44 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chức vụ 
 | EPO-15 | `position` 51 ký tự | `400` | ★ | [x] |
 | EPO-16 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
 
+## 14. Đổi trạng thái thành công — `PUT /api/employees/{accountId}/status`
+
+Tiền điều kiện: nhân viên đã có hồ sơ (trạng thái ban đầu `Active`), Admin đã đăng nhập.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EST-01 | Admin đổi `Active` → `On Leave` | `200`, `data.status = "On Leave"`; `accountId` đúng URL; `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `fullName`, `branchId`, `position` giữ nguyên; `updatedAt` có giá trị | ★ | [x] |
+| EST-02 | Sau EST-01, nhân viên đó `GET /api/employees/me` | `data.status = "On Leave"` | ★ | [x] |
+| EST-03 | Lần lượt cả ba trạng thái `Active`, `On Leave`, `Resigned` | `200`, `data.status` đúng giá trị gửi | ○ | [x] |
+| EST-04 | Đổi sang đúng trạng thái đang giữ (`Active` → `Active`) | `200`, `data.status = "Active"` | ○ | [x] |
+| EST-05 | Body gửi thêm `position`, `branchId` | `200`, `position` và `branchId` **không đổi** (DTO bỏ qua) | ★ | [x] |
+| EST-06 | Đổi sang `Resigned` rồi kiểm tài khoản đăng nhập | `status` của tài khoản vẫn `Active`; nhân viên vẫn đăng nhập được (khoá tài khoản là việc khác) | ★ | [x] |
+| EST-07 | Đổi trạng thái nhân viên A, nhân viên B cùng có hồ sơ | Chỉ A đổi; B vẫn `Active` | ★ | [x] |
+
+## 15. Đổi trạng thái bị từ chối
+
+Mọi ca: trạng thái của nhân viên không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EST-08 | Không có header `Authorization` | `401` | ★ | [x] |
+| EST-09 | Token `Employee` (chính nhân viên đó); token `Customer` | `403`, domain `auth` | ★ | [x] |
+| EST-10 | Token bị sửa | `401` | ○ | [x] |
+| EST-11 | `accountId` không tồn tại | `404`, `87000` / `employee` | ★ | [x] |
+| EST-12 | `accountId` của tài khoản `Customer` | `409`, `87001` / `employee` | ★ | [x] |
+| EST-13 | Tài khoản `Employee` chưa có hồ sơ | `409`, `87003` / `employee` | ★ | [x] |
+| EST-14 | `status` không có trong bảng (`Retired`) | `404`, `87002` / `employee` | ★ | [x] |
+
+## 16. Đổi trạng thái: dữ liệu sai
+
+Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, trạng thái không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EST-15 | Body `{}`; `status` là `null`; chuỗi rỗng; chỉ khoảng trắng | `400` | ★ | [x] |
+| EST-16 | `status` 21 ký tự | `400` | ★ | [x] |
+| EST-17 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
+
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 
 1. **Tài khoản `admin` trong seed có hash giả** (`'hashed_password_here'`) nên không đăng nhập được. Đã chốt: test đổi role của một tài khoản mới sang `Admin`, không dùng tài khoản seed.
@@ -250,6 +298,6 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chức vụ 
 
 ## Không test ở phần này
 
-- Đổi trạng thái, chi nhánh; tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
+- Đổi chi nhánh; tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
 - Admin khoá / mở khoá tài khoản (`PUT /api/admin/accounts/{id}/status`): thuộc phần quản lý tài khoản sau.
 - Hai request cùng username, hoặc cùng `accountId` khi tạo hồ sơ, chạy song song: có thể chạm ràng buộc `UNIQUE` thay vì mã lỗi của proc. Ghi nhận, xử lý ở Task 11.

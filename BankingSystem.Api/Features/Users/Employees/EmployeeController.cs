@@ -88,6 +88,23 @@ public class EmployeeController : ControllerBase
         return ApiResponse<EmployeeResponseDto>.Ok (
             profile , "Employee position updated"
         );
+    }
 
+    // PUT api/employees/{accountId}/status : only Admin can change any employee status
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{accountId:long}/status")]
+    public async Task<ApiResponse<EmployeeResponseDto>> UpdateStatus (
+        long accountId,
+        [FromBody] UpdateEmployeeStatusRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_employeeService.UpdateStatusAsync (
+            accountId, request , cancellationToken
+        );
+
+        return ApiResponse<EmployeeResponseDto>.Ok (
+            profile , "Employee status updated"
+        );
     }
 }

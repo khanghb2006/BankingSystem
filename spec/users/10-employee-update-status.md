@@ -1,6 +1,6 @@
 # Spec users/10: Admin đổi trạng thái nhân viên
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 06, 07
+**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Xong · **Phụ thuộc:** 06, 07
 
 ## Mục đích
 
@@ -60,11 +60,11 @@ Admin chuyển nhân viên giữa các trạng thái làm việc (`Active`, `On 
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Admin đổi trạng thái → response có `status` mới; nhân viên đăng nhập `GET /me` thấy giá trị mới
-- [ ] Nhân viên hoặc khách hàng gọi → `403`
-- [ ] Trạng thái ngoài bảng lookup → `404` / `87002`; thiếu hoặc rỗng → `400`
-- [ ] Các mã `87000`, `87001`, `87003` ra đúng HTTP và `domain = employee`
-- [ ] Trạng thái của tài khoản đăng nhập không đổi
+- [x] Admin đổi trạng thái → response có `status` mới; nhân viên đăng nhập `GET /me` thấy giá trị mới
+- [x] Nhân viên hoặc khách hàng gọi → `403`
+- [x] Trạng thái ngoài bảng lookup → `404` / `87002`; thiếu hoặc rỗng → `400`
+- [x] Các mã `87000`, `87001`, `87003` ra đúng HTTP và `domain = employee`
+- [x] Trạng thái của tài khoản đăng nhập không đổi
 
 ## Ca test
 
