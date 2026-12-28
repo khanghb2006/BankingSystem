@@ -20,6 +20,7 @@ Admin đổi trạng thái chi nhánh.
 | `BankingSystem.Api/Features/Branches/BranchService.cs, IBranchService.cs` | `UpdateStatusAsync` |
 | `BankingSystem.Api/Features/Branches/BranchController.cs` | `PUT /api/branches/{id}/status` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/branches/branch.md` | Thêm ca |
+| `BankingSystem.Tests/Features/Branches/BranchAdminTests.cs` | Test viết sau khi API build xanh |
 
 ## Không được sửa
 
@@ -39,7 +40,8 @@ Admin đổi trạng thái chi nhánh.
 
 ## Quy tắc
 
-- Trạng thái ngoài danh sách → `404` (message `Invalid`) hoặc `400` nếu DTO chặn trước.
+- Trạng thái ngoài bảng lookup → `404` / `55001` (message `Invalid status.`); DTO chỉ kiểm bắt buộc và độ dài, không hard-code danh sách trạng thái.
+- Chi nhánh không tồn tại → `404` / `55000`.
 
 ## Tiêu chí nghiệm thu
 

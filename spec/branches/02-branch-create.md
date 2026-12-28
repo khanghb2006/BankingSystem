@@ -20,6 +20,7 @@ Admin tạo chi nhánh mới. Đây cũng là lúc khoá các endpoint ghi của
 | `BankingSystem.Api/Features/Branches/BranchService.cs, IBranchService.cs` | `CreateAsync` |
 | `BankingSystem.Api/Features/Branches/BranchController.cs` | `POST /api/branches` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/branches/branch.md` | Ca test, tạo trước khi viết test |
+| `BankingSystem.Tests/Features/Branches/BranchAdminTests.cs` | Test viết sau khi API build xanh |
 
 ## Không được sửa
 

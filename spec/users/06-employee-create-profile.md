@@ -16,8 +16,8 @@ Bước 2 của việc tuyển nhân viên: gắn hồ sơ và cấp mã `EMP…
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/CreateEmployeeRequestDto.cs, EmployeeResponseDto.cs` | Body (có `accountId`) và response đã che |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `CreateEmployeeProfileAsync`, `ToEmployee` |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `CreateEmployeeProfileAsync`: `dob` tương lai → `400` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `CreateProfileAsync`, `ToEmployee` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `CreateProfileAsync`: `dob` tương lai → `400` |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | Mới; `POST /api/employees` `[Authorize(Roles = "Admin")]` |
 | `database/src/employee/employee_create_profile.sql` | Chỉ message của `82005` (đã sửa) |
 | `BankingSystem.Tests/Features/Users/EmployeeProfileTests.cs` | Test EMP-xx |

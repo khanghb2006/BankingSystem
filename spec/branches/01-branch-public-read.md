@@ -16,7 +16,7 @@ Ai cũng xem được danh sách chi nhánh và thông tin một chi nhánh.
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Branches/Dtos/BranchResponseDto.cs` | Response |
-| `BankingSystem.Api/Features/Branches/BranchRepository.cs` | `SearchAsync`, `GetAsync` |
+| `BankingSystem.Api/Features/Branches/BranchRepository.cs` | `SearchAsync`, `GetByIdAsync` |
 | `BankingSystem.Api/Features/Branches/BranchService.cs, IBranchService.cs` | Phân trang bằng `Pagination.Slice` |
 | `BankingSystem.Api/Features/Branches/BranchController.cs` | `GET /api/branches`, `GET /api/branches/{id}` |
 | `BankingSystem.Tests/Features/Branches/BranchApiTests.cs` | Test |

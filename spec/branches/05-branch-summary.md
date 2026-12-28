@@ -20,6 +20,7 @@ Nhân viên và Admin xem tổng quan một chi nhánh.
 | `BankingSystem.Api/Features/Branches/BranchService.cs, IBranchService.cs` | `GetSummaryAsync` |
 | `BankingSystem.Api/Features/Branches/BranchController.cs` | `GET /api/branches/{id}/summary` `[Authorize(Roles = "Employee,Admin")]` |
 | `docs/tests/branches/branch.md` | Thêm ca |
+| `BankingSystem.Tests/Features/Branches/BranchAdminTests.cs` | Test viết sau khi API build xanh |
 
 ## Không được sửa
 

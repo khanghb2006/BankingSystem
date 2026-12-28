@@ -20,6 +20,7 @@ Admin sửa tên, địa chỉ, số điện thoại chi nhánh (trường nào 
 | `BankingSystem.Api/Features/Branches/BranchService.cs, IBranchService.cs` | `UpdateAsync` |
 | `BankingSystem.Api/Features/Branches/BranchController.cs` | `PUT /api/branches/{id}` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/branches/branch.md` | Thêm ca |
+| `BankingSystem.Tests/Features/Branches/BranchAdminTests.cs` | Test viết sau khi API build xanh |
 
 ## Không được sửa
 

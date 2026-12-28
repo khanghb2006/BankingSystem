@@ -16,8 +16,8 @@ Nhân viên sửa một phần hồ sơ (họ tên, ngày sinh, giới tính, đ
 | File | Việc làm |
 |---|---|
 | `BankingSystem.Api/Features/Users/Dtos/UpdateEmployeeRequestDto.cs` | Mới; mọi trường tùy chọn |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `UpdateEmployeeProfileAsync` |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `UpdateEmployeeProfileAsync`: `dob` tương lai → `400` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `UpdateProfileAsync` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `UpdateProfileAsync`: `dob` tương lai → `400` |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `PUT me` `[Authorize(Roles = "Employee")]` |
 | `BankingSystem.Tests/Support/TestDatabase.cs` | Thêm `GetEmployeeAddressAsync` |
 | `BankingSystem.Tests/Features/Users/EmployeeMeTests.cs` | Test EUP-xx |
