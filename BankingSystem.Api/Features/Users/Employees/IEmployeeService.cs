@@ -36,4 +36,11 @@ public interface IEmployeeService
         UpdateEmployeeStatusRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<EmployeeResponseDto> AssignBranchAsync (
+        long accountId, 
+        AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

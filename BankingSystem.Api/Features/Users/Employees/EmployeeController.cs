@@ -107,4 +107,23 @@ public class EmployeeController : ControllerBase
             profile , "Employee status updated"
         );
     }
+
+
+    // PUT api/employees/{accountId}/branch : Admin moves employee to another branch
+    [Authorize (Roles = "Admin")]
+    [HttpPut("{accountId:long}/branch")]
+    public async Task<ApiResponse<EmployeeResponseDto>> AssignBranch (
+        long accountId,
+        [FromBody] AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_employeeService.AssignBranchAsync (
+            accountId , request , cancellationToken
+        );
+
+        return ApiResponse<EmployeeResponseDto>.Ok (
+            profile , "Employee branch assigned"
+        );
+    }
 }
