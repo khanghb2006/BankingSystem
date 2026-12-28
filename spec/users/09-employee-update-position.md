@@ -1,6 +1,6 @@
 # Spec users/09: Admin đổi chức vụ nhân viên
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 06, 07
+**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Xong · **Phụ thuộc:** 06, 07
 
 ## Mục đích
 
@@ -61,10 +61,10 @@ Admin đổi chức vụ của một nhân viên (vd `Teller` → `Loan Officer`
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Admin đổi chức vụ → response có `position` mới; nhân viên đăng nhập `GET /me` thấy giá trị mới
-- [ ] Nhân viên hoặc khách hàng gọi → `403`
-- [ ] Chức vụ ngoài bảng `EmployeePosition` → `404` / `85002`; thiếu hoặc rỗng → `400`
-- [ ] Các mã `85000`, `85001`, `85003` ra đúng HTTP và `domain = employee`
+- [x] Admin đổi chức vụ → response có `position` mới; nhân viên đăng nhập `GET /me` thấy giá trị mới
+- [x] Nhân viên hoặc khách hàng gọi → `403`
+- [x] Chức vụ ngoài bảng `EmployeePosition` → `404` / `85002`; thiếu hoặc rỗng → `400`
+- [x] Các mã `85000`, `85001`, `85003` ra đúng HTTP và `domain = employee`
 
 ## Ca test
 
