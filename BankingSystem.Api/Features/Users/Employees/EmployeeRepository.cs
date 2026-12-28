@@ -134,4 +134,27 @@ public class EmployeeRepository
 
         return ToEmployee(rows[0]);
     }
+
+
+    // dbo.sp_employee_update_status
+    public async Task<EmployeeResponseDto> UpdateStatusAsync (
+        long accountId,
+        UpdateEmployeeStatusRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId,
+            ["@new_status"] = request.Status  
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_update_status" , 
+            parameters ,
+            cancellationToken
+        );
+
+        return ToEmployee(rows[0]);
+    }
 }
