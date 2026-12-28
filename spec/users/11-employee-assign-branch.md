@@ -1,6 +1,6 @@
 # Spec users/11: Admin chuyển chi nhánh cho nhân viên
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 06, 07
+**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Xong · **Phụ thuộc:** 06, 07
 
 ## Mục đích
 
@@ -20,6 +20,7 @@ Admin chuyển nhân viên sang chi nhánh khác. `AssignBranchRequestDto` đư�
 | `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `AssignBranchAsync`: chuyển tiếp xuống repository |
 | `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `PUT {accountId:long}/branch` `[Authorize(Roles = "Admin")]` |
 | `docs/tests/users/employee.md` | Thêm nhóm ca `EBR` và cập nhật bảng ánh xạ tiêu chí; ghi **trước** khi viết test |
+| `BankingSystem.Tests/Support/TestDatabase.cs` | Thêm `CreateBranchAsync`: gọi `dbo.sp_branch_create` để có chi nhánh thứ hai (seed chỉ có `BR00000001`, `POST /api/branches` thuộc Task 8) |
 | `BankingSystem.Tests/Features/Users/EmployeeBranchTests.cs` | Mới; test EBR-xx, viết sau khi API build xanh |
 
 ## Không được sửa
@@ -59,10 +60,10 @@ Admin chuyển nhân viên sang chi nhánh khác. `AssignBranchRequestDto` đư�
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Admin đổi chi nhánh → response có `branchId` mới; nhân viên `GET /me` thấy chi nhánh mới
-- [ ] Nhân viên hoặc khách hàng gọi → `403`
-- [ ] Chi nhánh không tồn tại → `404` / `81002`; trùng chi nhánh hiện tại → `409` / `81003`
-- [ ] `branchId` không còn khoảng trắng thừa
+- [x] Admin đổi chi nhánh → response có `branchId` mới; nhân viên `GET /me` thấy chi nhánh mới
+- [x] Nhân viên hoặc khách hàng gọi → `403`
+- [x] Chi nhánh không tồn tại → `404` / `81002`; trùng chi nhánh hiện tại → `409` / `81003`
+- [x] `branchId` không còn khoảng trắng thừa
 
 ## Ca test
 

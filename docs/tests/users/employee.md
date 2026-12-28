@@ -12,8 +12,9 @@ Mỗi endpoint một nhóm mã:
 | `EUP` | `PUT /api/employees/me` (sửa hồ sơ của mình) | `Employee` |
 | `EPO` | `PUT /api/employees/{accountId}/position` (đổi chức vụ) | `Admin` |
 | `EST` | `PUT /api/employees/{accountId}/status` (đổi trạng thái làm việc) | `Admin` |
+| `EBR` | `PUT /api/employees/{accountId}/branch` (đổi chi nhánh) | `Admin` |
 
-Đổi chi nhánh, tìm kiếm nhân viên thêm vào đây khi làm tới.
+Tìm kiếm nhân viên thêm vào đây khi làm tới.
 
 ## Điểm cốt lõi của cả file
 
@@ -43,6 +44,8 @@ Mỗi endpoint một nhóm mã:
 
 **Đổi trạng thái** (`UpdateEmployeeStatusRequestDto`): chỉ có `status`, bắt buộc, không rỗng, tối đa 20 ký tự. Danh sách trạng thái (`Active`, `On Leave`, `Resigned`) nằm trong bảng lookup, API không hard-code. `accountId` nằm trong URL.
 
+**Đổi chi nhánh** (`AssignBranchRequestDto`, dùng chung với chuyển chi nhánh khách hàng): chỉ có `branchId`, bắt buộc, không rỗng, tối đa 10 ký tự. API không kiểm chi nhánh có tồn tại, proc kiểm bằng `fn_branch_validate_id`. `accountId` nằm trong URL.
+
 ## Hành vi của API
 
 | Tình huống | HTTP | `error.code` / `domain` |
@@ -67,6 +70,11 @@ Mỗi endpoint một nhóm mã:
 | Đổi trạng thái: tài khoản không phải `Employee` | `409` | `87001` / `employee` |
 | Đổi trạng thái: trạng thái không có trong bảng lookup | `404` (message chứa `Invalid`) | `87002` / `employee` |
 | Đổi trạng thái: chưa có hồ sơ nhân viên | `409` | `87003` / `employee` |
+| Đổi chi nhánh: token không phải `Admin` (kể cả chính nhân viên đó) | `403` | `403` / `auth` |
+| Đổi chi nhánh: `accountId` không tồn tại / chi nhánh không tồn tại | `404` (message chứa `Invalid`) | `81000` / `81002`, domain `employee` |
+| Đổi chi nhánh: tài khoản không phải `Employee` | `409` | `81001` / `employee` |
+| Đổi chi nhánh: nhân viên đã thuộc chi nhánh đó | `409` | `81003` / `employee` |
+| Đổi chi nhánh: chưa có hồ sơ nhân viên | `409` | `81004` / `employee` |
 | Dữ liệu sai định dạng | `400` | `400` / `validation` |
 | Thành công | `200` | — |
 
@@ -88,7 +96,8 @@ Mỗi endpoint một nhóm mã:
 | Khách hàng hoặc nhân viên gọi đổi chức vụ → `403` | EPO-08 |
 | Đổi trạng thái → phản ánh đúng khi xem lại | EST-01, EST-02 |
 | Khách hàng hoặc nhân viên gọi đổi trạng thái → `403` | EST-09 |
-| Đổi chi nhánh → phản ánh đúng khi xem lại | *(chưa làm)* |
+| Đổi chi nhánh → phản ánh đúng khi xem lại | EBR-01, EBR-02 |
+| Khách hàng hoặc nhân viên gọi đổi chi nhánh → `403` | EBR-07 |
 | Nhân viên chuyển khách hàng sang chi nhánh khác | *(chưa làm)* |
 
 ## 1. Tạo tài khoản thành công — `POST /api/admin/employee-accounts`
@@ -288,6 +297,43 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, trạng thá
 | EST-16 | `status` 21 ký tự | `400` | ★ | [x] |
 | EST-17 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
 
+## 17. Đổi chi nhánh thành công — `PUT /api/employees/{accountId}/branch`
+
+Tiền điều kiện: nhân viên đã có hồ sơ ở `BR00000001`, Admin đã đăng nhập, và một chi nhánh thứ hai do test tạo bằng `CreateBranchAsync` (seed chỉ có một chi nhánh, `POST /api/branches` thuộc Task 8). `branchId` đúng 10 ký tự (`BR` + 8 số) nên không có khoảng trắng đệm.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EBR-01 | Admin chuyển nhân viên từ `BR00000001` sang chi nhánh thứ hai | `200`, `data.branchId` = chi nhánh mới; `accountId` đúng URL; `employeeId` bắt đầu `EMP`, không còn khoảng trắng; `fullName`, `position`, `status` giữ nguyên; `updatedAt` có giá trị | ★ | [x] |
+| EBR-02 | Sau EBR-01, nhân viên đó `GET /api/employees/me` | `data.branchId` = chi nhánh mới | ★ | [x] |
+| EBR-03 | Chuyển sang chi nhánh thứ hai rồi chuyển lại `BR00000001` | Cả hai lần `200`; `branchId` cuối là `BR00000001` | ○ | [x] |
+| EBR-04 | Body gửi thêm `position`, `status` | `200`, `position` và `status` **không đổi** (DTO bỏ qua) | ★ | [x] |
+| EBR-05 | Chuyển nhân viên A, nhân viên B cùng có hồ sơ | Chỉ A đổi; B vẫn ở `BR00000001` | ★ | [x] |
+
+## 18. Đổi chi nhánh bị từ chối
+
+Mọi ca: chi nhánh của nhân viên không đổi (vẫn `BR00000001`).
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EBR-06 | Không có header `Authorization` | `401` | ★ | [x] |
+| EBR-07 | Token `Employee` (chính nhân viên đó); token `Customer` | `403`, domain `auth` | ★ | [x] |
+| EBR-08 | Token bị sửa | `401` | ○ | [x] |
+| EBR-09 | `accountId` không tồn tại | `404`, `81000` / `employee` | ★ | [x] |
+| EBR-10 | `accountId` của tài khoản `Customer` | `409`, `81001` / `employee` | ★ | [x] |
+| EBR-11 | Tài khoản `Employee` chưa có hồ sơ | `409`, `81004` / `employee` | ★ | [x] |
+| EBR-12 | `branchId` không tồn tại (`BR99999999`) | `404`, `81002` / `employee` | ★ | [x] |
+| EBR-13 | Chuyển sang đúng chi nhánh đang thuộc (`BR00000001`) | `409`, `81003` / `employee` | ★ | [x] |
+
+## 19. Đổi chi nhánh: dữ liệu sai
+
+Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chi nhánh không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| EBR-14 | Body `{}`; `branchId` là `null`; chuỗi rỗng; chỉ khoảng trắng | `400` | ★ | [x] |
+| EBR-15 | `branchId` 11 ký tự | `400` | ★ | [x] |
+| EBR-16 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
+
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 
 1. **Tài khoản `admin` trong seed có hash giả** (`'hashed_password_here'`) nên không đăng nhập được. Đã chốt: test đổi role của một tài khoản mới sang `Admin`, không dùng tài khoản seed.
@@ -298,6 +344,6 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, trạng thá
 
 ## Không test ở phần này
 
-- Đổi chi nhánh; tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
+- Tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
 - Admin khoá / mở khoá tài khoản (`PUT /api/admin/accounts/{id}/status`): thuộc phần quản lý tài khoản sau.
 - Hai request cùng username, hoặc cùng `accountId` khi tạo hồ sơ, chạy song song: có thể chạm ràng buộc `UNIQUE` thay vì mã lỗi của proc. Ghi nhận, xử lý ở Task 11.
