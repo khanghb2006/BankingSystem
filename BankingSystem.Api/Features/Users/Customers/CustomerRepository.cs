@@ -148,6 +148,31 @@ public class CustomerRepository
         );
     }
 
+
+    // dbo.sp_customer_assign_branch : returns the customer with the new branch
+    public async Task<CustomerResponseDto> AssignBranchAsync(
+        string customerId,
+        string branchId,
+        string employeeId,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@customer_id"] = customerId,
+            ["@new_branch_id"] = branchId,
+            ["@employee_id"] = employeeId
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_customer_assign_branch",
+            parameters,
+            cancellationToken
+        );
+
+        return ToCustomer(rows[0]);
+    }
+
     private static CustomerSummaryResponseDto ToCustomerSummary (ResultRow row)
     {
         return new CustomerSummaryResponseDto (
