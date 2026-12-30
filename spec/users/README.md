@@ -15,7 +15,7 @@
 | [09-employee-update-position](09-employee-update-position.md) | Admin đổi chức vụ nhân viên | 7 | Xong | 06, 07 |
 | [10-employee-update-status](10-employee-update-status.md) | Admin đổi trạng thái nhân viên | 7 | Xong | 06, 07 |
 | [11-employee-assign-branch](11-employee-assign-branch.md) | Admin chuyển chi nhánh cho nhân viên | 7 | Xong | 06, 07 |
-| [12-employee-search](12-employee-search.md) | Admin xem danh sách tóm tắt nhân viên | 7 | Chưa làm | 06, 07 |
+| [12-employee-search](12-employee-search.md) | Admin xem danh sách tóm tắt nhân viên | 7 | Xong | 06, 07 |
 | [13-customer-assign-branch](13-customer-assign-branch.md) | Nhân viên chuyển chi nhánh cho khách hàng | 7 | Chưa làm | 06, 07, 11 |
 
 Contract chung: [`docs/api/api_contract.md`](../../docs/api/api_contract.md). Ca test: [`docs/tests/`](../../docs/tests/README.md).

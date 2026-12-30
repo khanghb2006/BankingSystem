@@ -1,6 +1,6 @@
 # Spec users/12: Admin tìm nhân viên
 
-**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 06, 07
+**Module:** `users` · **Task:** 7 · **Use case:** UC-06 · **Trạng thái:** Xong · **Phụ thuộc:** 06, 07
 
 ## Mục đích
 
@@ -15,10 +15,10 @@ Admin tìm nhân viên theo CCCD hoặc họ tên và chỉ thấy bản tóm t�
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Users/Dtos/EmployeeSummaryResponseDto.cs` | Mới; mirror cột của `vw_EmployeeSummary` (mở file view lấy danh sách cột) |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `SearchAsync` + hàm map dòng sang `EmployeeSummaryResponseDto` (đặt cạnh `ToEmployee`) |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `SearchAsync`: không có tiêu chí nào → `400` (cùng cách với `CustomerService.SearchAsync`) |
-| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `GET /api/employees?citizenId=&fullName=` `[Authorize(Roles = "Admin")]` |
+| `BankingSystem.Api/Features/Users/Dtos/EmployeeSummaryResponseDto.cs` | Mới; mirror 9 cột của `vw_EmployeeSummary`: `employee_id`, `full_name`, `position`, `branch_id`, `masked_email`, `masked_phone`, `masked_citizen_id`, `hired_at`, `status` |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeRepository.cs` | `SearchAsync` + `ToEmployeeSummary` (đặt cạnh `ToEmployee`) |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeService.cs, IEmployeeService.cs` | `SearchAsync`: chuỗi trống coi như không gửi, không có tiêu chí nào → `400` (cùng cách với `CustomerService.SearchAsync`) |
+| `BankingSystem.Api/Features/Users/Employees/EmployeeController.cs` | `GET /api/employees?citizenId=&fullName=&page=&size=` `[Authorize(Roles = "Admin")]`; phân trang bằng `Pagination.Slice`, tổng ở header `X-Total-Count` (cùng cách với `CustomerController.Search`) |
 | `docs/tests/users/employee.md` | Thêm nhóm ca `ESR` và cập nhật bảng ánh xạ; ghi **trước** khi viết test |
 | `BankingSystem.Tests/Features/Users/EmployeeSearchTests.cs` | Mới; test ESR-xx, viết sau khi API build xanh |
 
@@ -39,7 +39,7 @@ CCCD khớp chính xác; họ tên khớp một phần (chứa chuỗi). Không 
 
 ## Endpoint
 
-`GET /api/employees?citizenId=&fullName=` · Admin · trả `ApiResponse<List<EmployeeSummaryResponseDto>>`. Route `GET me` đã có không bị ảnh hưởng.
+`GET /api/employees?citizenId=&fullName=&page=&size=` · Admin · trả `ApiResponse<List<EmployeeSummaryResponseDto>>`. `page` mặc định `0`, `size` mặc định `20` (tối đa `100`), tổng số kết quả ở header `X-Total-Count`. Route `GET me` đã có không bị ảnh hưởng.
 
 ## Quy tắc
 
@@ -47,14 +47,16 @@ CCCD khớp chính xác; họ tên khớp một phần (chứa chuỗi). Không 
 - Không có token → `401`; token `Employee` hoặc `Customer` → `403`.
 - Không gửi tiêu chí nào (hoặc chỉ chuỗi rỗng) → `400` (`validation`).
 - Không có kết quả → `200` với danh sách rỗng, không phải `404`.
-- `employeeId` trả ra đã `.Trim()` (cột `NCHAR`).
+- `employeeId` và `branchId` trả ra đã `.Trim()` (cột `NCHAR`).
+- `X-Total-Count` đếm mọi kết quả khớp, không chỉ trang hiện tại.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Admin tìm theo CCCD hoặc họ tên → thấy kết quả tóm tắt
-- [ ] Khách hàng hoặc nhân viên gọi → `403`
-- [ ] Không có tiêu chí → `400`
-- [ ] Response không chứa email, số điện thoại, CCCD gốc
+- [x] Admin tìm theo CCCD hoặc họ tên → thấy kết quả tóm tắt
+- [x] Khách hàng hoặc nhân viên gọi → `403`
+- [x] Không có tiêu chí → `400`
+- [x] Response không chứa email, số điện thoại, CCCD gốc
+- [x] Phân trang: `size` giới hạn số dòng của trang, `X-Total-Count` là tổng
 
 ## Ca test
 
