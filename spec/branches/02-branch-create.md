@@ -1,6 +1,6 @@
 # Spec branches/02: Admin mở chi nhánh
 
-**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 01
+**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Xong · **Phụ thuộc:** 01
 
 ## Mục đích
 
@@ -45,8 +45,8 @@ Admin tạo chi nhánh mới. Đây cũng là lúc khoá các endpoint ghi của
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Admin mở chi nhánh → xuất hiện trong danh sách
-- [ ] Khách hay nhân viên gọi → `403`
+- [x] Admin mở chi nhánh → xuất hiện trong danh sách
+- [x] Khách hay nhân viên gọi → `403`
 
 ## Ca test
 

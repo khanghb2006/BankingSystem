@@ -194,6 +194,8 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 
 **Kết quả:** Admin mở, sửa, đóng chi nhánh; nhân viên xem tổng quan chi nhánh.
 
+> **Quyết định 2026-12-30:** chỉ làm phần mở chi nhánh (spec branches/02). Sửa, đóng/mở lại và tổng quan (spec 03–05) **hoãn** để sang Task 9; các tiêu chí tương ứng dưới đây chưa đạt.
+
 **Phạm vi:** `Features/Branches`. **Dữ liệu:** `sp_branch_create`, `sp_branch_update`, `sp_branch_update_status`, `sp_branch_get_summary`.
 
 **Tiêu chí nghiệm thu:**

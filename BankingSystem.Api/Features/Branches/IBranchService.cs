@@ -1,4 +1,5 @@
 using BankingSystem.Api.Domain;
+using BankingSystem.Api.Features.Branches.Dtos;
 namespace BankingSystem.Api.Features.Branches;
 
 /*
@@ -12,5 +13,11 @@ public interface IBranchService
 
     Task<Branch> GetByIdAsync
         (string branchId, CancellationToken cancellation);
+
+    
+    Task<Branch> CreateAsync (
+        CreateBranchRequestDto request,
+        CancellationToken cancellationToken
+    );
 }
 

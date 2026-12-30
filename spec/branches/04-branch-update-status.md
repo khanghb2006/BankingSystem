@@ -1,6 +1,6 @@
 # Spec branches/04: Admin đóng hoặc mở lại chi nhánh
 
-**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 02
+**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Hoãn · **Phụ thuộc:** 02
 
 ## Mục đích
 
