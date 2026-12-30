@@ -1,6 +1,6 @@
 # Spec branches/05: Nhân viên xem tổng quan chi nhánh
 
-**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 01
+**Module:** `branches` · **Task:** 8 · **Use case:** UC-07 · **Trạng thái:** Hoãn · **Phụ thuộc:** 01
 
 ## Mục đích
 
