@@ -114,6 +114,24 @@ public class CustomerController : ControllerBase
         );
 
         return ApiResponse<CustomerOverviewResponseDto>.Ok(overview);
+    }
 
+
+    // PUT api/customers/{customerId}/branch
+    [Authorize(Roles = "Employee")]
+    [HttpPut("{customerId}/branch")]
+    public async Task<ApiResponse<CustomerResponseDto>> AssignBranch (
+        [MaxLength(10)] string customerId,
+        [FromBody] AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var profile = await m_customerService.AssignBranchAsync (
+            m_currentUser.AccountId , customerId , request , cancellationToken
+        );
+
+        return ApiResponse<CustomerResponseDto>.Ok (
+            profile , "Customer branch assigned"
+        );
     }
 }

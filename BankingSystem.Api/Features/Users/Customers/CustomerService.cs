@@ -1,5 +1,6 @@
 using BankingSystem.Api.Common;
 using BankingSystem.Api.Features.Users.Dtos;
+using BankingSystem.Api.Features.Users.Employees;
 
 namespace BankingSystem.Api.Features.Users.Customers;
 
@@ -7,10 +8,12 @@ namespace BankingSystem.Api.Features.Users.Customers;
 public class CustomerService : ICustomerService
 {
     private readonly CustomerRepository m_repository;
+    private readonly IEmployeeService m_employeeService;
 
-    public CustomerService(CustomerRepository repository)
+    public CustomerService(CustomerRepository repository , IEmployeeService employeeService)
     {
         this.m_repository = repository;
+        this.m_employeeService = employeeService;
     }
 
 
@@ -95,6 +98,23 @@ public class CustomerService : ICustomerService
     {
         return await m_repository.GetOveviewAsync (
             customerId , cancellationToken
+        );
+    }
+
+
+    public async Task<CustomerResponseDto>AssignBranchAsync (
+        long accountId,
+        string customerId,
+        AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var employee = await m_employeeService.GetProfileAsync (
+            accountId , cancellationToken
+        );
+
+        return await m_repository.AssignBranchAsync (
+            customerId , request.BranchId , employee.EmployeeId , cancellationToken
         );
     }
 }

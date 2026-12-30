@@ -34,4 +34,12 @@ public interface ICustomerService
         string customerId,
         CancellationToken cancellationToken
     );
+
+
+    Task<CustomerResponseDto> AssignBranchAsync (
+        long accountId,
+        string customerId,
+        AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

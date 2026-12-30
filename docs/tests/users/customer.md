@@ -1,8 +1,8 @@
-# Test: hồ sơ khách hàng (Task 6)
+# Test: hồ sơ khách hàng (Task 6, Task 7)
 
 Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Customer · proc `dbo.sp_create_customer_profile`, `dbo.sp_customer_get_profile`, `dbo.sp_customer_update_profile`, `dbo.sp_customer_search`, `dbo.sp_customer_get_summary`, `dbo.sp_account_change_image` · view `vw_CustomerDetails`, `vw_CustomerSummary`.
 
-Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `/me`), `SRC` (tìm kiếm), `SUM` (tổng quan), `IMG` (ảnh đại diện). Hồ sơ **nhân viên** nằm ở [`employee.md`](employee.md).
+Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `/me`), `SRC` (tìm kiếm), `SUM` (tổng quan), `IMG` (ảnh đại diện), `CBR` (chuyển chi nhánh). Hồ sơ **nhân viên** nằm ở [`employee.md`](employee.md).
 
 **Luật của DTO tạo hồ sơ (`POST /api/customers`):**
 - `fullName` bắt buộc, tối đa 100 ký tự; `dob` bắt buộc, đúng dạng `yyyy-MM-dd`, không sau hôm nay.
@@ -48,6 +48,9 @@ Mỗi endpoint một nhóm mã: `CUS` (tạo), `PRF` (xem `/me`), `UPD` (sửa `
 | Nhân viên tìm theo CCCD hoặc họ tên → thấy kết quả | SRC-01, SRC-02, SRC-10 → SRC-12 |
 | Khách hàng gọi tìm kiếm → `403` | SRC-05 |
 | Đổi id sang tài nguyên người khác → không ảnh hưởng *(Review Focus 2)* | CUS-11, PRF-05, UPD-10 |
+| Nhân viên chuyển khách sang chi nhánh khác → xem lại thấy chi nhánh mới *(Task 7, spec users/13)* | CBR-01, CBR-02 |
+| Khách hàng hoặc Admin chuyển chi nhánh → `403` | CBR-07 |
+| Khách hoặc chi nhánh không tồn tại → `404`; trùng chi nhánh → `409` | CBR-09 → CBR-11 |
 
 ## 1. Tạo hồ sơ thành công — `POST /api/customers`
 
@@ -155,6 +158,27 @@ Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên
 | IMG-03 | `imageUrl` thiếu; rỗng; dài hơn 2048 ký tự; không phải `http`/`https` (`javascript:alert(1)`) | `400`, domain `validation` | ★ | [ ] |
 | IMG-04 | Token `Employee` | `200` (mọi vai trò đều có ảnh) | ○ | [ ] |
 
+## 9. Chuyển chi nhánh cho khách hàng — `PUT /api/customers/{customerId}/branch`
+
+Chỉ `Employee` được gọi. Body `{ "branchId": "BR00000002" }`. Mã nhân viên lấy từ hồ sơ của chủ token. Tiền điều kiện: một nhân viên đã có hồ sơ (tạo qua API của Admin) và một khách hàng đã có hồ sơ ở `BR00000001`. Ca bị từ chối phải kiểm chi nhánh của khách **không đổi** (đọc qua `GET /api/customers/me`).
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| CBR-01 | `Employee` chuyển khách sang chi nhánh mới | `200`; `branchId` mới, id đã trim; các trường khác giữ nguyên; `updatedAt` khác `null`; không có CCCD, email, số điện thoại gốc | ★ | [x] |
+| CBR-02 | Sau CBR-01, khách gọi `GET /api/customers/me` | Thấy chi nhánh mới | ★ | [x] |
+| CBR-03 | Chuyển đi rồi chuyển về `BR00000001` | Cả hai lần `200` | ○ | [x] |
+| CBR-04 | Body nhét thêm `employeeId`, `customerId` của khách khác, `fullName` | `200`; khách trên URL đổi chi nhánh, giữ tên; khách trong body không đổi | ★ | [x] |
+| CBR-05 | Không token | `401`; không đổi | ★ | [x] |
+| CBR-06 | Token bị sửa chữ ký | `401` / `auth`; không đổi | ○ | [x] |
+| CBR-07 | Token `Customer` (chính chủ hồ sơ); token `Admin` | `403` / `auth`; không đổi | ★ | [x] |
+| CBR-08 | `Employee` chưa có hồ sơ nhân viên | `404`, `404` / `employee`; không đổi | ★ | [x] |
+| CBR-09 | `customerId` không tồn tại | `404`, `71000` / `customer` | ★ | [x] |
+| CBR-10 | `branchId` không tồn tại | `404`, `71002` / `customer`; không đổi | ★ | [x] |
+| CBR-11 | Chuyển sang chính chi nhánh hiện tại | `409`, `71003` / `customer` | ★ | [x] |
+| CBR-12 | `branchId` thiếu, `null`, rỗng, toàn khoảng trắng | `400` / `validation`; không đổi | ★ | [x] |
+| CBR-13 | `branchId` 11 ký tự; `customerId` trên URL 11 ký tự | `400` / `validation`; không đổi | ○ | [x] |
+| CBR-14 | Body rỗng; JSON hỏng | `400` / `validation`, không phải `500` | ○ | [x] |
+
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 
 1. **Xem hồ sơ khi chưa có.** `sp_customer_get_profile` không ném lỗi, chỉ trả 0 dòng. Đề xuất: service ném `ApiException` `404` / `customer` (PRF-02).
@@ -167,6 +191,6 @@ Dữ liệu: test tạo khách hàng có `fullName` chứa chuỗi ngẫu nhiên
 ## Không test ở Task 6
 
 - Hai request tạo hồ sơ chạy song song cho cùng một tài khoản: có thể chạm ràng buộc `UQ_Customer_Account` thay vì `72003`. Ghi nhận, xử lý khi có bài test đồng thời (Task 11).
-- Chuyển chi nhánh cho khách hàng (`sp_customer_assign_branch`): dời sang Task 7.
+- Mã `71001` (mã nhân viên không tồn tại) và `71004` (không cập nhật được): không tạo được tình huống qua API, vì mã nhân viên lấy từ hồ sơ của chủ token.
 - `GET /api/customers/statistics`: thuộc Task 20.
 - Phân trang kết quả tìm kiếm chỉ test ở mức cơ bản (SRC-14). `Pagination.Slice` đã được dùng cho `/api/branches`, không test lại các biên `page` âm hay `size` lớn.

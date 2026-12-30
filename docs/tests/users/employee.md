@@ -13,8 +13,7 @@ Mỗi endpoint một nhóm mã:
 | `EPO` | `PUT /api/employees/{accountId}/position` (đổi chức vụ) | `Admin` |
 | `EST` | `PUT /api/employees/{accountId}/status` (đổi trạng thái làm việc) | `Admin` |
 | `EBR` | `PUT /api/employees/{accountId}/branch` (đổi chi nhánh) | `Admin` |
-
-Tìm kiếm nhân viên thêm vào đây khi làm tới.
+| `ESR` | `GET /api/employees?citizenId=&fullName=&page=&size=` (tìm nhân viên, bản tóm tắt) | `Admin` |
 
 ## Điểm cốt lõi của cả file
 
@@ -46,6 +45,8 @@ Tìm kiếm nhân viên thêm vào đây khi làm tới.
 
 **Đổi chi nhánh** (`AssignBranchRequestDto`, dùng chung với chuyển chi nhánh khách hàng): chỉ có `branchId`, bắt buộc, không rỗng, tối đa 10 ký tự. API không kiểm chi nhánh có tồn tại, proc kiểm bằng `fn_branch_validate_id`. `accountId` nằm trong URL.
 
+**Tìm nhân viên** (query, không có body): `citizenId` tối đa 20 ký tự, khớp chính xác; `fullName` khớp một phần; phải có ít nhất một trong hai (chuỗi rỗng hoặc toàn khoảng trắng coi như không gửi). `page` mặc định `0`, `size` mặc định `20` (tối đa `100`); tổng số kết quả ở header `X-Total-Count`. Kết quả là `EmployeeSummaryResponseDto` (9 trường: `employeeId`, `fullName`, `position`, `branchId`, `maskedEmail`, `maskedPhone`, `maskedCitizenId`, `hiredAt`, `status`).
+
 ## Hành vi của API
 
 | Tình huống | HTTP | `error.code` / `domain` |
@@ -75,6 +76,8 @@ Tìm kiếm nhân viên thêm vào đây khi làm tới.
 | Đổi chi nhánh: tài khoản không phải `Employee` | `409` | `81001` / `employee` |
 | Đổi chi nhánh: nhân viên đã thuộc chi nhánh đó | `409` | `81003` / `employee` |
 | Đổi chi nhánh: chưa có hồ sơ nhân viên | `409` | `81004` / `employee` |
+| Tìm nhân viên: token không phải `Admin` | `403` | `403` / `auth` |
+| Tìm nhân viên: không có tiêu chí nào | `400` | `400` / `validation` |
 | Dữ liệu sai định dạng | `400` | `400` / `validation` |
 | Thành công | `200` | — |
 
@@ -98,6 +101,8 @@ Tìm kiếm nhân viên thêm vào đây khi làm tới.
 | Khách hàng hoặc nhân viên gọi đổi trạng thái → `403` | EST-09 |
 | Đổi chi nhánh → phản ánh đúng khi xem lại | EBR-01, EBR-02 |
 | Khách hàng hoặc nhân viên gọi đổi chi nhánh → `403` | EBR-07 |
+| Admin tìm nhân viên theo CCCD hoặc họ tên → thấy kết quả tóm tắt (spec 12) | ESR-01, ESR-02, ESR-03 |
+| Khách hàng hoặc nhân viên gọi tìm kiếm → `403` (spec 12) | ESR-10 |
 | Nhân viên chuyển khách hàng sang chi nhánh khác | *(chưa làm)* |
 
 ## 1. Tạo tài khoản thành công — `POST /api/admin/employee-accounts`
@@ -334,6 +339,38 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chi nhánh k
 | EBR-15 | `branchId` 11 ký tự | `400` | ★ | [x] |
 | EBR-16 | Body rỗng (không có ký tự nào); JSON hỏng | `400` đúng envelope, không phải `500` | ○ | [x] |
 
+## 20. Tìm nhân viên thành công — `GET /api/employees`
+
+Dữ liệu: mỗi test tạo nhân viên có `fullName` chứa một chuỗi ngẫu nhiên riêng để chỉ tìm ra đúng họ, vì DB giữ dữ liệu giữa các lần chạy. Người gọi là Admin.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| ESR-01 | Tìm theo `fullName` đủ chuỗi ngẫu nhiên | `200`, đúng 1 kết quả; có đủ 9 key của `EmployeeSummaryResponseDto`; `employeeId` bắt đầu `EMP`, `employeeId` và `branchId` không còn khoảng trắng; `fullName`, `position` đúng hồ sơ | ★ | [x] |
+| ESR-02 | Tìm theo `citizenId` đúng của nhân viên đó | `200`, đúng 1 kết quả, đúng `employeeId` của họ | ★ | [x] |
+| ESR-03 | Tìm theo một đoạn giữa của họ tên | `200`, thấy nhân viên đó | ★ | [x] |
+| ESR-04 | Sau ESR-01, đọc nguyên văn response | CCCD, email, số điện thoại gốc không xuất hiện; `maskedCitizenId` khác CCCD gốc; `hiredAt` không có offset | ★ | [x] |
+| ESR-05 | Gửi cả hai tiêu chí: `citizenId` và `fullName` của cùng một nhân viên; rồi `citizenId` của A với `fullName` của B | Cùng một người: 1 kết quả. Hai người khác nhau: rỗng (các điều kiện kết hợp bằng AND) | ○ | [x] |
+| ESR-06 | Tìm chuỗi không ai có | `200`, `data` là danh sách rỗng, `X-Total-Count = 0` (không phải `404`) | ★ | [x] |
+| ESR-07 | Tạo 3 nhân viên cùng tiền tố tên ngẫu nhiên; tìm theo tiền tố với `size=2` | `page=0` có 2 kết quả, `page=1` có 1, `page=2` rỗng; `X-Total-Count` luôn là `3` | ○ | [x] |
+| ESR-08 | `citizenId` là chuỗi rỗng, `fullName` đúng tên | `200`, vẫn tìm theo tên (chuỗi rỗng coi như không gửi) | ○ | [x] |
+
+## 21. Tìm nhân viên bị từ chối
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| ESR-09 | Không có header `Authorization` | `401` | ★ | [x] |
+| ESR-10 | Token `Employee`; token `Customer` | `403`, domain `auth` | ★ | [x] |
+| ESR-11 | Token bị sửa | `401` | ○ | [x] |
+
+## 22. Tìm nhân viên: dữ liệu sai
+
+Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| ESR-12 | Không có tham số nào; cả hai là chuỗi rỗng; cả hai chỉ khoảng trắng | `400` | ★ | [x] |
+| ESR-13 | `citizenId` 21 ký tự | `400` | ○ | [x] |
+
 ## Cần chốt trước khi viết (đánh dấu ⚠)
 
 1. **Tài khoản `admin` trong seed có hash giả** (`'hashed_password_here'`) nên không đăng nhập được. Đã chốt: test đổi role của một tài khoản mới sang `Admin`, không dùng tài khoản seed.
@@ -344,6 +381,8 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, chi nhánh k
 
 ## Không test ở phần này
 
-- Tìm kiếm nhân viên; chuyển chi nhánh cho khách hàng: các phần sau của Task 7.
+- Chuyển chi nhánh cho khách hàng: phần sau của Task 7.
+- Ký tự đại diện của `LIKE` (`%`, `_`) trong `fullName`: proc không thoát nên `%` khớp mọi nhân viên. Giới hạn đã biết, giống tìm khách hàng (SRC-09), không test ở đây.
+- Biên `page` âm, `size` lớn: `Pagination.Slice` đã dùng cho `/api/branches` và tìm khách hàng, chỉ test cơ bản (ESR-07).
 - Admin khoá / mở khoá tài khoản (`PUT /api/admin/accounts/{id}/status`): thuộc phần quản lý tài khoản sau.
 - Hai request cùng username, hoặc cùng `accountId` khi tạo hồ sơ, chạy song song: có thể chạm ràng buộc `UNIQUE` thay vì mã lỗi của proc. Ghi nhận, xử lý ở Task 11.
