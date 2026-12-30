@@ -1,5 +1,6 @@
 using BankingSystem.Api.Data;
 using BankingSystem.Api.Domain;
+using BankingSystem.Api.Features.Branches.Dtos;
 
 namespace BankingSystem.Api.Features.Branches;
 
@@ -72,4 +73,26 @@ public class BranchRepository
         );
     }
     
+
+
+    // dbo.sp_branch_create
+    public async Task<Branch> CreateAsync (
+        CreateBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@branch_name"] = request.BranchName,
+            ["@address"] = request.Address,
+            ["@phone_number"] = request.PhoneNumber
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_branch_create",
+            parameters,
+            cancellationToken
+        );
+        return ToBranch(rows[0]);
+    }
 }

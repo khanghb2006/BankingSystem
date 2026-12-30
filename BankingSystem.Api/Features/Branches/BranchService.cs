@@ -1,4 +1,5 @@
 using BankingSystem.Api.Domain;
+using BankingSystem.Api.Features.Branches.Dtos;
 
 namespace BankingSystem.Api.Features.Branches;
 
@@ -25,5 +26,16 @@ public class BranchService : IBranchService
         CancellationToken cancellation)
     {
         return await m_repository.GetByIdAsync(branchId, cancellation);
+    }
+
+
+    public async Task<Branch> CreateAsync (
+        CreateBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.CreateAsync (
+            request , cancellationToken
+        );
     }
 }

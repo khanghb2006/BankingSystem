@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BankingSystem.Api.Common;
 using BankingSystem.Api.Features.Branches.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BankingSystem.Api.Features.Branches;
@@ -54,4 +55,23 @@ public class BranchController : ControllerBase
         return ApiResponse<BranchResponseDto>.Ok(BranchResponseDto.From(branch));
     }
     
+
+    // POST api/branches
+    [Authorize (Roles = "Admin")]
+    [HttpPost]
+    public async Task<ApiResponse<BranchResponseDto>> Create (
+        CreateBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var branch = await m_branchService.CreateAsync (
+            request, cancellationToken
+        );
+
+        Response.StatusCode = StatusCodes.Status201Created;
+
+        return ApiResponse<BranchResponseDto>.Ok (
+            BranchResponseDto.From(branch) , "Branch created"
+        );
+    }
 }
