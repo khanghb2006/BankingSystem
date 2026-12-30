@@ -3,6 +3,7 @@ using BankingSystem.Api.Features.Users.Dtos;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.ComponentModel.DataAnnotations;
 
 namespace BankingSystem.Api.Features.Users.Employees;
 
@@ -124,6 +125,29 @@ public class EmployeeController : ControllerBase
 
         return ApiResponse<EmployeeResponseDto>.Ok (
             profile , "Employee branch assigned"
+        );
+    }
+
+
+    // GET api/employee?citizenId=&fullName=&
+    [Authorize (Roles = "Admin")]
+    [HttpGet]
+    public async Task<ApiResponse<List<EmployeeSummaryResponseDto>>> Search (
+        [FromQuery , MaxLength(20)] string? citizenId,
+        [FromQuery] string? fullName,
+        [FromQuery] int page = 0,
+        [FromQuery] int size = Pagination.DefaultPageSize,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var employees = await m_employeeService.SearchAsync (
+            citizenId , fullName , cancellationToken
+        );
+
+        Response.Headers["X-Total-Count"] = employees.Count.ToString();
+
+        return ApiResponse<List<EmployeeSummaryResponseDto>>.Ok (
+            Pagination.Slice(employees, page , size)
         );
     }
 }

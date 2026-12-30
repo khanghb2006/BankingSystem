@@ -43,4 +43,11 @@ public interface IEmployeeService
         AssignBranchRequestDto request,
         CancellationToken cancellationToken
     );
+
+
+    Task<List<EmployeeSummaryResponseDto>> SearchAsync (
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    );
 }

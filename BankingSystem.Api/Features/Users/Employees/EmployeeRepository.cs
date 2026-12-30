@@ -113,6 +113,23 @@ public class EmployeeRepository
     }
 
 
+        // Shared by every employee search result
+    private static EmployeeSummaryResponseDto ToEmployeeSummary (ResultRow row)
+    {
+        return new EmployeeSummaryResponseDto (
+            EmployeeId: row.Get<string>("employee_id").Trim(),
+            FullName: row.Get<string>("full_name"),
+            Position: row.Get<string>("position"),
+            BranchId: row.Get<string>("branch_id").Trim(),
+            MaskedEmail: row.Get<string>("masked_email"),
+            MaskedPhone: row.Get<string>("masked_phone"),
+            MaskedCitizenId: row.Get<string>("masked_citizen_id"),
+            HiredAt: row.Get<DateTime>("hired_at"),
+            Status: row.Get<string>("status")
+        );
+    }
+
+
     // dbo.sp_employee_update_position
     public async Task<EmployeeResponseDto> UpdatePositionAsync (
         long accountId,
@@ -179,5 +196,33 @@ public class EmployeeRepository
         );
 
         return ToEmployee(rows[0]);
+    }
+
+
+    // dbo.sp_employee_search: citizenId matches exactly
+    public async Task<List<EmployeeSummaryResponseDto>> SearchAsync (
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@citizen_id"] = citizenId,
+            ["@full_name"] = fullName
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_search",
+            parameters,
+            cancellationToken
+        );
+
+        var employees = new List<EmployeeSummaryResponseDto>();
+
+        foreach (var row in rows)
+            employees.Add(ToEmployeeSummary(row));
+
+        return employees;
     }
 }

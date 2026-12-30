@@ -98,4 +98,29 @@ public class EmployeeService : IEmployeeService
             accountId , request , cancellationToken
         );
     }
+
+
+    public async Task<List<EmployeeSummaryResponseDto>> SearchAsync (
+        string? citizenId,
+        string? fullName,
+        CancellationToken cancellationToken
+    )
+    {
+        citizenId = string.IsNullOrWhiteSpace(citizenId)
+            ? null : citizenId.Trim();
+
+        fullName = string.IsNullOrWhiteSpace(fullName)
+            ? null : fullName.Trim();
+
+        if (citizenId is null && fullName is null) 
+            throw new ApiException (
+                StatusCodes.Status400BadRequest ,
+                "validation",
+                "Please provide citizenId or fullName"
+            );
+
+        return await m_repository.SearchAsync (
+            citizenId , fullName , cancellationToken
+        );
+    }
 }
