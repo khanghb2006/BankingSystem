@@ -86,4 +86,16 @@ public class EmployeeService : IEmployeeService
             accountId , request , cancellationToken
         );
     }
+
+
+    public async Task<EmployeeResponseDto> AssignBranchAsync (
+        long accountId,
+        AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.AssignBranchAsync (
+            accountId , request , cancellationToken
+        );
+    }
 }

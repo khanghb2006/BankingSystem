@@ -157,4 +157,27 @@ public class EmployeeRepository
 
         return ToEmployee(rows[0]);
     }
+
+    
+    //dbo.sp_employee_assign_branch
+    public async Task<EmployeeResponseDto>AssignBranchAsync (
+        long accountId, 
+        AssignBranchRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@account_id"] = accountId , 
+            ["@new_branch_id"] = request.BranchId
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_employee_assign_branch",
+            parameters,
+            cancellationToken
+        );
+
+        return ToEmployee(rows[0]);
+    }
 }

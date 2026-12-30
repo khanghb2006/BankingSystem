@@ -194,6 +194,28 @@ public class TestDatabase
     }
 
 
+    // Branch creation arrives in task 8, until then a second branch is made through the procedure
+    public async Task<string> CreateBranchAsync()
+    {
+        await using var connection = new SqlConnection(m_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand("dbo.sp_branch_create" , connection)
+        {
+            CommandType = System.Data.CommandType.StoredProcedure
+        };
+
+        command.Parameters.AddWithValue("@branch_name" , "Test branch " + Guid.NewGuid().ToString("N")[..8]);
+        command.Parameters.AddWithValue("@address" , "1 Test Street");
+        command.Parameters.AddWithValue("@phone_number" , "0900000000");
+
+        await using var reader = await command.ExecuteReaderAsync();
+        await reader.ReadAsync();
+
+        return reader.GetString(reader.GetOrdinal("branch_id")).Trim();
+    }
+
+
     public async Task<LoginHistoryEntry?> GetLatestLoginHistoryAsync(long accountId)
     {
         await using var connection = new SqlConnection(m_connectionString);
