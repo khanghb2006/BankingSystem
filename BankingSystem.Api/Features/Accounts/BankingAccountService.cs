@@ -82,4 +82,32 @@ public class BankingAccountService : IBankingAccountService
             throw new ApiException (StatusCodes.Status403Forbidden , "auth" , "This banking account is not yours");
 
     }
+
+
+    public async Task<List<BankingAccountSummaryResponseDto>> SearchAsync (
+        long accountId,
+        string role,
+        string? bankAccountNumber,
+        string? customerId,
+        string? accountType,
+        string? status,
+        CancellationToken cancellationToken
+    )
+    {
+        if (role == "Customer")
+        {
+            var customer = await m_customerService.GetProfileAsync (
+                accountId , cancellationToken
+            );
+
+            customerId = customer.CustomerId;
+        }
+        else if (bankAccountNumber is null && customerId is null)
+            throw new ApiException (StatusCodes.Status400BadRequest , 
+                    "validation" , "Provide number or customerId");
+
+        return await m_repository.SearchAsync (
+            bankAccountNumber , customerId , accountType , status , cancellationToken
+        );
+    }
 }

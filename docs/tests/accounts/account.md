@@ -1,8 +1,8 @@
 # Test: tài khoản ngân hàng (Task 9)
 
-Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md), [`accounts/02`](../../../spec/accounts/02-account-details.md) · proc `dbo.sp_bank_account_create`, `dbo.sp_bank_account_get_details` · view `vw_BankAccountDetails`.
+Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md), [`accounts/02`](../../../spec/accounts/02-account-details.md), [`accounts/03`](../../../spec/accounts/03-account-search.md) · proc `dbo.sp_bank_account_create`, `dbo.sp_bank_account_get_details`, `dbo.sp_bank_account_search` · view `vw_BankAccountDetails`, `vw_BankAccountSummary`.
 
-Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết).
+Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết), `LST` (tìm và liệt kê).
 
 **Luật của DTO (`POST /api/banking-accounts`):** `accountType` là một trong `Savings`, `Checking`, `Business`; `currency` là một trong `USD`, `EUR`, `GBP`, `JPY`, `VND` (phân biệt hoa thường). **Không có `customerId`**: tài khoản luôn thuộc hồ sơ của chủ token.
 
@@ -16,6 +16,7 @@ Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết).
 | Nhân viên, Admin gọi → `403` | OPN-06 |
 | Chủ tài khoản và nhân viên xem được | DTL-01, DTL-02 |
 | Khách khác xem → `403` | DTL-03 |
+| Khách hàng chỉ thấy tài khoản của mình trong danh sách | LST-01, LST-02 |
 
 ## 1. Mở tài khoản — `POST /api/banking-accounts`
 
@@ -52,8 +53,27 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, không tạo
 | DTL-07 | `Customer` chưa có hồ sơ xem tài khoản của người khác | `404`, `404` / `customer` | ○ | [x] |
 | DTL-08 | `id` không phải số | `404` | ○ | [x] |
 
+## 4. Tìm và liệt kê — `GET /api/banking-accounts?number=&customerId=&type=&status=&page=&size=`
+
+`number` khớp một phần, chỉ gồm chữ số (tối đa 20); `customerId` tối đa 10 ký tự; `type` và `status` đúng chuỗi trong lookup. Kết quả sắp theo số tài khoản và **không có số dư**.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| LST-01 | Khách hàng không gửi tham số nào | `200`; chỉ có tài khoản của mình, đúng 6 key, không có số dư, id đã trim; `X-Total-Count` đúng | ★ | [x] |
+| LST-02 | Khách hàng gửi `customerId` hoặc `number` của khách khác | `200`; không lộ tài khoản của khách kia | ★ | [x] |
+| LST-03 | Khách hàng có hồ sơ nhưng chưa mở tài khoản | `200`, `[]`, `X-Total-Count` = `0` | ○ | [x] |
+| LST-04 | `Customer` chưa có hồ sơ | `404`, `404` / `customer` | ○ | [x] |
+| LST-05 | `Employee`, `Admin` tìm theo `customerId` | `200`, đủ tài khoản của khách đó | ★ | [x] |
+| LST-06 | `Employee` tìm theo số đầy đủ và theo một phần số | `200`, có tài khoản đó | ★ | [x] |
+| LST-07 | Lọc theo `type`, theo `status` | Chỉ trả tài khoản khớp | ○ | [x] |
+| LST-08 | `page`, `size`; trang vượt quá số kết quả | Đúng phần của trang, sắp theo số tài khoản; `X-Total-Count` là tổng | ○ | [x] |
+| LST-09 | `Employee`, `Admin` không gửi `number` lẫn `customerId` (hoặc gửi rỗng) | `400` / `validation` | ★ | [x] |
+| LST-10 | `number` là `%`, chữ, 21 chữ số; `customerId` 11 ký tự; `type`, `status` sai | `400` / `validation` | ★ | [x] |
+| LST-11 | Không token | `401` | ★ | [ ] |
+
 ## Không test
 
 - `EnsureOwnedAsync`: chưa endpoint nào gọi trực tiếp; luật sở hữu được kiểm qua DTL-03, còn lại kiểm ở Task 10.
+- Mã `330000`–`330020` của proc: service và controller chặn trước nên không tới được qua API.
 - Mã `310000`–`310020` của proc: `customerId` lấy từ hồ sơ và DTO chặn giá trị sai, nên không tới được qua API. `310030` không tạo được tình huống.
 - Số tài khoản bắt đầu bằng `0`: proc sinh ngẫu nhiên nên không ép được; OPN-01 kiểm đủ 20 chữ số.
