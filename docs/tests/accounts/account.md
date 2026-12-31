@@ -1,8 +1,8 @@
 # Test: tài khoản ngân hàng (Task 9)
 
-Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md), [`accounts/02`](../../../spec/accounts/02-account-details.md), [`accounts/03`](../../../spec/accounts/03-account-search.md) · proc `dbo.sp_bank_account_create`, `dbo.sp_bank_account_get_details`, `dbo.sp_bank_account_search` · view `vw_BankAccountDetails`, `vw_BankAccountSummary`.
+Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md), [`accounts/02`](../../../spec/accounts/02-account-details.md), [`accounts/03`](../../../spec/accounts/03-account-search.md), [`accounts/04`](../../../spec/accounts/04-account-status.md) · proc `dbo.sp_bank_account_create`, `dbo.sp_bank_account_get_details`, `dbo.sp_bank_account_search`, `dbo.sp_bank_account_update_status` · view `vw_BankAccountDetails`, `vw_BankAccountSummary`.
 
-Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết), `LST` (tìm và liệt kê).
+Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết), `LST` (tìm và liệt kê), `STS` (đổi trạng thái).
 
 **Luật của DTO (`POST /api/banking-accounts`):** `accountType` là một trong `Savings`, `Checking`, `Business`; `currency` là một trong `USD`, `EUR`, `GBP`, `JPY`, `VND` (phân biệt hoa thường). **Không có `customerId`**: tài khoản luôn thuộc hồ sơ của chủ token.
 
@@ -17,6 +17,9 @@ Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết), `LST` (tìm và li
 | Chủ tài khoản và nhân viên xem được | DTL-01, DTL-02 |
 | Khách khác xem → `403` | DTL-03 |
 | Khách hàng chỉ thấy tài khoản của mình trong danh sách | LST-01, LST-02 |
+| Nhân viên đóng băng → `Frozen` | STS-01 |
+| Khách hàng tự đổi trạng thái → `403` | STS-07 |
+| Còn tiền không đóng được; đã đóng không mở lại được | STS-05, STS-06 |
 
 ## 1. Mở tài khoản — `POST /api/banking-accounts`
 
@@ -69,7 +72,24 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, không tạo
 | LST-08 | `page`, `size`; trang vượt quá số kết quả | Đúng phần của trang, sắp theo số tài khoản; `X-Total-Count` là tổng | ○ | [x] |
 | LST-09 | `Employee`, `Admin` không gửi `number` lẫn `customerId` (hoặc gửi rỗng) | `400` / `validation` | ★ | [x] |
 | LST-10 | `number` là `%`, chữ, 21 chữ số; `customerId` 11 ký tự; `type`, `status` sai | `400` / `validation` | ★ | [x] |
-| LST-11 | Không token | `401` | ★ | [ ] |
+| LST-11 | Không token | `401` | ★ | [x] |
+
+## 5. Đổi trạng thái — `PUT /api/banking-accounts/{id}/status`
+
+`Employee`, `Admin`. `status` là `Active`, `Frozen` hoặc `Closed`. `Closed` là trạng thái cuối; chỉ đóng khi `balance` và `availableBalance` bằng 0. Ca bị từ chối phải kiểm trạng thái không đổi.
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| STS-01 | `Employee` đóng băng tài khoản | `200`; `data` đúng 13 key, `status` = `Frozen`, `closedAt` = `null`; đọc lại vẫn `Frozen` | ★ | [x] |
+| STS-02 | `Admin` mở lại tài khoản đang `Frozen` | `200`, `Active` | ○ | [x] |
+| STS-03 | Đóng tài khoản số dư 0, từ `Active` hoặc `Frozen` | `200`, `Closed`; `closedAt` có giá trị, không có offset | ★ | [x] |
+| STS-04 | Đóng băng tài khoản còn tiền | `200`, `Frozen`, số dư giữ nguyên | ○ | [x] |
+| STS-05 | Đổi tài khoản đã `Closed` sang `Active`, `Frozen`, `Closed` | `409`, `340030` / `banking_account` | ★ | [x] |
+| STS-06 | Đóng tài khoản còn tiền (kể cả khi `availableBalance` = 0) | `409`, `340040` / `banking_account` | ★ | [x] |
+| STS-07 | Khách hàng (chủ tài khoản) đổi trạng thái | `403` / `auth` | ★ | [x] |
+| STS-08 | Không token | `401` | ★ | [x] |
+| STS-09 | `status` thiếu, rỗng, `frozen`, `Locked` | `400` / `validation` | ★ | [x] |
+| STS-10 | `id` không tồn tại | `404`, `340000` / `banking_account` | ★ | [x] |
 
 ## Không test
 
