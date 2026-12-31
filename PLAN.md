@@ -219,7 +219,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 
 **Interfaces:**
 - Consumes: `ICurrentUser` (Task 4), `ICustomerService` (Task 6).
-- Produces: `IAccountService.EnsureOwnedAsync(bankAccountId)`: ném lỗi `403` nếu tài khoản không thuộc khách hàng đang đăng nhập. Task 10, 11, 13, 16 dùng.
+- Produces: `IBankingAccountService.EnsureOwnedAsync(bankAccountId)`: ném lỗi `403` nếu tài khoản không thuộc khách hàng đang đăng nhập. Task 10, 11, 13, 16 dùng.
 
 **Tiêu chí nghiệm thu:**
 - Mở tài khoản (loại + tiền tệ) → `Active`, số tài khoản là chuỗi 20 chữ số, giữ số 0 ở đầu.
@@ -237,7 +237,7 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 **Phạm vi:** `Features/Transactions`, `Domain/Transaction`. **Dữ liệu:** `sp_bank_transaction_deposit`, `sp_bank_transaction_withdraw`, `sp_bank_transaction_search`, `sp_bank_transaction_get_details`.
 
 **Interfaces:**
-- Consumes: `IAccountService.EnsureOwnedAsync` (Task 9).
+- Consumes: `IBankingAccountService.EnsureOwnedAsync` (Task 9).
 
 **Tiêu chí nghiệm thu:**
 - Nhân viên nạp 1.000.000 → số dư tăng đúng 1.000.000.
