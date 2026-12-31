@@ -110,4 +110,16 @@ public class BankingAccountService : IBankingAccountService
             bankAccountNumber , customerId , accountType , status , cancellationToken
         );
     }
+
+
+    public async Task<BankingAccountResponseDto> UpdateStatusAsync (
+        long bankAccountId,
+        string status,
+        CancellationToken cancellationToken
+    )
+    {
+        return await m_repository.UpdateStatusAsync (
+            bankAccountId , status , cancellationToken
+        );
+    }
 }

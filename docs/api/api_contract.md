@@ -360,7 +360,7 @@ Backend tra số `THROW` của proc trong bảng này (khớp dải đầu tiên
 | `sp_otp_generate_otpcode` / `sp_otp_verify` | 121000–121002 / 122000–122002 | otp |
 | `sp_bank_transaction_deposit` / `_withdraw` | 210000–210020 / 270000–270020 | bank_transaction |
 | `sp_bank_transaction_get_details` / `_payment` / `_search` / `_transfer` / `_update_status` | 220000 / 230000–230050 / 240000–240030 / 250000–250050 / 260000–260020 | bank_transaction |
-| `sp_bank_account_create/get/search/update_status` | 310000–310030 / 320000 / 330000–330020 / 340000–340020 | banking_account |
+| `sp_bank_account_create/get/search/update_status` | 310000–310030 / 320000 / 330000–330020 / 340000–340040 | banking_account |
 | `sp_saving_account_open/get/search/close` | 350000–350070 / 351000–351010 / 352000–352030 / 353000–353040 | saving_account |
 | `sp_beneficiary_create/get/search/update` | 410000–410040 / 420000 / 430000 / 440000–440020 | beneficiary |
 | `sp_branch_create/get_summary/get_info/search/update_status/update` | 51000–51003 / 52000 / 53000 / 54000 / 55000–55002 / 56000–56001 | branch |

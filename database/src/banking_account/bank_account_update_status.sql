@@ -26,21 +26,34 @@ BEGIN
     
     BEGIN TRY
         BEGIN TRANSACTION;
-            -- Validate bank_account_id
-            IF dbo.fn_bank_account_validate_id(@bank_account_id) = 0
+            DECLARE @current_status NVARCHAR(20),
+                    @balance DECIMAL(18, 2),
+                    @available_balance DECIMAL(18, 2);
+
+            -- UPDLOCK keeps the row unchanged by others until COMMIT
+            SELECT @current_status = status,
+                   @balance = balance,
+                   @available_balance = available_balance
+            FROM BankingAccount WITH (UPDLOCK)
+            WHERE bank_account_id = @bank_account_id;
+
+            IF @current_status IS NULL
                 THROW 340000, 'Bank account does not exist.', 1;
 
-            -- Validate new_status
             IF dbo.fn_bank_account_validate_status(@new_status) = 0
                 THROW 340010, 'Invalid status.', 1;
 
-            -- Update the status of the bank account
-            UPDATE BankingAccount
-            SET status = @new_status
-            WHERE bank_account_id = @bank_account_id;
+            -- Closing is final
+            IF @current_status = 'Closed'
+                THROW 340030, 'Bank account is already closed.', 1;
 
-            IF @@ROWCOUNT = 0
-                THROW 340020, 'Status update failed', 1;
+            IF @new_status = 'Closed' AND (@balance <> 0 OR @available_balance <> 0)
+                THROW 340040, 'Bank account still has a balance.', 1;
+
+            UPDATE BankingAccount
+            SET status = @new_status,
+                closed_at = CASE WHEN @new_status = 'Closed' THEN GETDATE() END
+            WHERE bank_account_id = @bank_account_id;
 
         COMMIT TRANSACTION;
         -- Return message
