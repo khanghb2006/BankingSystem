@@ -4,14 +4,20 @@ using BankingSystem.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 using BankingSystem.Api.Common;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
 using BankingSystem.Api.Features.Auth;
 using BankingSystem.Api.Features.Auth.Account;
 using BankingSystem.Api.Features.Auth.Password;
 using BankingSystem.Api.Features.Auth.Registration;
+
 using BankingSystem.Api.Features.Users.Customers;
+
 using BankingSystem.Api.Features.Users.Employees;
+
 using BankingSystem.Api.Features.Branches;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+
+using BankingSystem.Api.Features.Accounts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +66,9 @@ builder.Services.AddScoped<CustomerRepository>();
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+builder.Services.AddScoped<BankingAccountRepository>();
+builder.Services.AddScoped<IBankingAccountService , BankingAccountService>();
 
 
 // Same secret AuthService signs with; failing at startup beats failing on the first request
