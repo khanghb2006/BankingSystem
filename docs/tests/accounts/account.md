@@ -1,8 +1,8 @@
 # Test: tài khoản ngân hàng (Task 9)
 
-Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md) · proc `dbo.sp_bank_account_create` · view `vw_BankAccountDetails`.
+Liên quan: [`../README.md`](../README.md) (ký hiệu ★ ○ ◇ ⚠) · [`../../api/api_contract.md`](../../api/api_contract.md) §Banking Account · spec [`accounts/01`](../../../spec/accounts/01-open-account.md), [`accounts/02`](../../../spec/accounts/02-account-details.md) · proc `dbo.sp_bank_account_create`, `dbo.sp_bank_account_get_details` · view `vw_BankAccountDetails`.
 
-Nhóm mã: `OPN` (mở tài khoản).
+Nhóm mã: `OPN` (mở tài khoản), `DTL` (xem chi tiết).
 
 **Luật của DTO (`POST /api/banking-accounts`):** `accountType` là một trong `Savings`, `Checking`, `Business`; `currency` là một trong `USD`, `EUR`, `GBP`, `JPY`, `VND` (phân biệt hoa thường). **Không có `customerId`**: tài khoản luôn thuộc hồ sơ của chủ token.
 
@@ -14,6 +14,8 @@ Nhóm mã: `OPN` (mở tài khoản).
 |---|---|
 | Mở tài khoản → `Active`, số dư `"0.00"`, số tài khoản 20 chữ số | OPN-01 |
 | Nhân viên, Admin gọi → `403` | OPN-06 |
+| Chủ tài khoản và nhân viên xem được | DTL-01, DTL-02 |
+| Khách khác xem → `403` | DTL-03 |
 
 ## 1. Mở tài khoản — `POST /api/banking-accounts`
 
@@ -37,7 +39,21 @@ Mọi ca: `400`, `error.code = 400`, `error.domain = "validation"`, không tạo
 | OPN-09 | `currency` thiếu, rỗng, `usd`, `BTC` | `400` | ★ | [x] |
 | OPN-10 | Body rỗng; JSON hỏng | `400`, không phải `500` | ○ | [x] |
 
+## 3. Xem chi tiết — `GET /api/banking-accounts/{id}`
+
+| Mã | Tình huống | Kỳ vọng | Mức | Test |
+|---|---|---|---|---|
+| DTL-01 | Chủ tài khoản xem | `200`; `data` trùng với lúc mở tài khoản | ★ | [x] |
+| DTL-02 | `Employee` xem tài khoản của một khách | `200`, đúng tài khoản | ★ | [x] |
+| DTL-03 | Khách khác (có hồ sơ) xem | `403` / `auth`; response không chứa số tài khoản | ★ | [x] |
+| DTL-04 | Token `Admin` | `403` / `auth` | ★ | [x] |
+| DTL-05 | Không token | `401` | ★ | [x] |
+| DTL-06 | `id` không tồn tại (`0`, `-1`, rất lớn), khách và nhân viên | `404`, `320000` / `banking_account` | ★ | [x] |
+| DTL-07 | `Customer` chưa có hồ sơ xem tài khoản của người khác | `404`, `404` / `customer` | ○ | [x] |
+| DTL-08 | `id` không phải số | `404` | ○ | [x] |
+
 ## Không test
 
+- `EnsureOwnedAsync`: chưa endpoint nào gọi trực tiếp; luật sở hữu được kiểm qua DTL-03, còn lại kiểm ở Task 10.
 - Mã `310000`–`310020` của proc: `customerId` lấy từ hồ sơ và DTO chặn giá trị sai, nên không tới được qua API. `310030` không tạo được tình huống.
 - Số tài khoản bắt đầu bằng `0`: proc sinh ngẫu nhiên nên không ép được; OPN-01 kiểm đủ 20 chữ số.

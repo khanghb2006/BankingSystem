@@ -42,4 +42,25 @@ public class BankingAccountController : ControllerBase
         );
     }
 
+
+    // GET api/banking-account/{id}
+    [Authorize (Roles = "Customer,Employee")]
+    [HttpGet("{id:long}")]
+    public async Task<ApiResponse<BankingAccountResponseDto>> GetById (
+        long id,
+        CancellationToken cancellationToken
+    )
+    {   
+        var bankingAccount = await m_bankingAccountService.GetByIdAsync (
+            m_currentUser.AccountId,
+            m_currentUser.Role,
+            id,
+            cancellationToken
+        );
+
+        return ApiResponse<BankingAccountResponseDto>.Ok (
+            bankingAccount
+        );
+    }
+
 }
