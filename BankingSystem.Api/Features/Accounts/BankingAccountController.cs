@@ -89,4 +89,23 @@ public class BankingAccountController : ControllerBase
             Pagination.Slice(bankingAccounts , page , size)
         );
     }
+
+
+    // PUT api/banking-accounts/{id}/status
+    [Authorize (Roles = "Employee,Admin")]
+    [HttpPut("{id:long}/status")]
+    public async Task<ApiResponse<BankingAccountResponseDto>> UpdateStatus (
+        long id,
+        UpdateBankingAccountStatusRequestDto request,
+        CancellationToken cancellationToken
+    )
+    {
+        var bankingAccount = await m_bankingAccountService.UpdateStatusAsync (
+            id , request.Status , cancellationToken
+        );
+
+        return ApiResponse<BankingAccountResponseDto>.Ok (
+            bankingAccount , "Banking account status updated"
+        );
+    }
 }

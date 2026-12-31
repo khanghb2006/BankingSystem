@@ -36,4 +36,11 @@ public interface IBankingAccountService
         string? status,
         CancellationToken cancellationToken
     );
+
+
+    Task<BankingAccountResponseDto> UpdateStatusAsync (
+        long bankAccountId,
+        string status,
+        CancellationToken cancellationToken
+    );
 }

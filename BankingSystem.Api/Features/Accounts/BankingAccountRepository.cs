@@ -89,6 +89,29 @@ public class BankingAccountRepository
         return BankingAccount;
     }
 
+    
+    // dbo.sp_bank_account_update_status
+    public async Task<BankingAccountResponseDto> UpdateStatusAsync (
+        long bankAccountId,
+        string status,
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@bank_account_id"] = bankAccountId,
+            ["@new_status"] = status
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_bank_account_update_status",
+            parameters, 
+            cancellationToken
+        );
+
+        return ToBankingAccount(rows[0]);
+    }
+
 
     private static BankingAccountSummaryResponseDto ToSummary (ResultRow row)
     {
