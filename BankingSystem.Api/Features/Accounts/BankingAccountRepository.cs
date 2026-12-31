@@ -37,6 +37,27 @@ public class BankingAccountRepository
     }
 
 
+    // dbo.sp_bank_account_get_details
+    public async Task<BankingAccountResponseDto> GetByIdAsync (
+        long bankAccountId,
+        CancellationToken cancellation
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@bank_account_id"] = bankAccountId
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_bank_account_get_details",
+            parameters,
+            cancellation
+        );
+
+        return ToBankingAccount(rows[0]);
+    }
+
+
     private static BankingAccountResponseDto ToBankingAccount (ResultRow row)
     {
         return new BankingAccountResponseDto (

@@ -1,3 +1,4 @@
+using BankingSystem.Api.Common;
 using BankingSystem.Api.Features.Accounts.Dtos;
 using BankingSystem.Api.Features.Users.Customers;
 
@@ -33,4 +34,52 @@ public class BankingAccountService : IBankingAccountService
         );
     }
 
+
+    public async Task<BankingAccountResponseDto> GetByIdAsync (
+        long accountId,
+        string role,
+        long bankAccountId,
+        CancellationToken cancellationToken
+    )
+    {
+        var bankingAccount = await m_repository.GetByIdAsync (
+            bankAccountId , cancellationToken
+        );
+
+        if (role == "Customer")
+            await EnsureOwnedAsync (accountId , bankingAccount , cancellationToken);
+
+        return bankingAccount;
+    }
+
+
+    public async Task EnsureOwnedAsync (
+        long accountId,
+        long bankAccountId,
+        CancellationToken cancellationToken
+    )
+    {
+        var bankingAccount = await m_repository.GetByIdAsync (
+            bankAccountId , cancellationToken
+        );
+
+        await EnsureOwnedAsync (accountId , bankingAccount , cancellationToken);
+    }
+
+
+    // Shared so reading the details does not load the banking account twice
+    private async Task EnsureOwnedAsync (
+        long accountId,
+        BankingAccountResponseDto bankingAccount,
+        CancellationToken cancellationToken
+    )
+    {
+        var customer = await m_customerService.GetProfileAsync (
+            accountId , cancellationToken
+        );
+
+        if (customer.CustomerId != bankingAccount.CustomerId)
+            throw new ApiException (StatusCodes.Status403Forbidden , "auth" , "This banking account is not yours");
+
+    }
 }
