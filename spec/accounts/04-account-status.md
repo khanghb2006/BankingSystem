@@ -15,10 +15,10 @@ Nhân viên đóng băng, mở lại hoặc đóng tài khoản.
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Accounts/Dtos/UpdateAccountStatusRequestDto.cs` | Mới |
-| `BankingSystem.Api/Features/Accounts/AccountRepository.cs` | `UpdateStatusAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountService.cs, IAccountService.cs` | `UpdateStatusAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountController.cs` | `PUT /api/banking-accounts/{id}/status` |
+| `BankingSystem.Api/Features/Accounts/Dtos/UpdateBankingAccountStatusRequestDto.cs` | Mới |
+| `BankingSystem.Api/Features/Accounts/BankingAccountRepository.cs` | `UpdateStatusAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountService.cs, IBankingAccountService.cs` | `UpdateStatusAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountController.cs` | `PUT /api/banking-accounts/{id}/status` |
 | `docs/tests/accounts/account.md` | Thêm nhóm ca `STS`, ghi trước khi viết test |
 | `BankingSystem.Tests/Features/Accounts/` | Test `STS-xx`, viết sau khi API build xanh |
 

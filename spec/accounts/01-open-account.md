@@ -15,10 +15,10 @@ Khách hàng mở tài khoản ngân hàng của chính mình. Đây là spec d�
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Accounts/Dtos/` | `CreateAccountRequestDto` (`accountType`, `currency`), `AccountResponseDto` |
-| `BankingSystem.Api/Features/Accounts/AccountRepository.cs` | `CreateAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountService.cs, IAccountService.cs` | `CreateAsync`: lấy `customerId` qua `ICustomerService.GetProfileAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountController.cs` | `POST /api/banking-accounts` |
+| `BankingSystem.Api/Features/Accounts/Dtos/` | `CreateBankingAccountRequestDto` (`accountType`, `currency`), `BankingAccountResponseDto` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountRepository.cs` | `CreateAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountService.cs, IBankingAccountService.cs` | `CreateAsync`: lấy `customerId` qua `ICustomerService.GetProfileAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountController.cs` | `POST /api/banking-accounts` |
 | `BankingSystem.Api/Program.cs` | Đăng ký Repository và Service |
 | `docs/tests/accounts/account.md` | Thêm nhóm ca `OPN`, ghi trước khi viết test |
 | `BankingSystem.Tests/Features/Accounts/` | Test `OPN-xx`, viết sau khi API build xanh |
