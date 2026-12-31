@@ -3,6 +3,7 @@ using BankingSystem.Api.Features.Accounts.Dtos;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.ComponentModel.DataAnnotations;
 
 namespace BankingSystem.Api.Features.Accounts;
 
@@ -63,4 +64,29 @@ public class BankingAccountController : ControllerBase
         );
     }
 
+
+    // GET api/banking-accounts?number=&customerId=&
+    [Authorize(Roles = "Customer,Employee,Admin")]
+    [HttpGet]
+    public async Task<ApiResponse<List<BankingAccountSummaryResponseDto>>> Search (
+        [FromQuery , RegularExpression(@"^[0-9]{1,20}\z")] string? number,
+        [FromQuery , MaxLength(10)] string? customerId,
+        [FromQuery , RegularExpression(@"^(Savings|Checking|Business)\z")] string? type,
+        [FromQuery , RegularExpression(@"^(Active|Frozen|Closed)\z")] string? status,
+        [FromQuery] int page = 0,
+        [FromQuery] int size = Pagination.DefaultPageSize,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var bankingAccounts = await m_bankingAccountService.SearchAsync (
+            m_currentUser.AccountId, m_currentUser.Role, number ,
+            customerId , type , status , cancellationToken
+        );
+
+        Response.Headers["X-Total-Count"] = bankingAccounts.Count.ToString();
+
+        return ApiResponse<List<BankingAccountSummaryResponseDto>>.Ok (
+            Pagination.Slice(bankingAccounts , page , size)
+        );
+    }
 }

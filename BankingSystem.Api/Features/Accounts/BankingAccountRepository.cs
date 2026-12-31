@@ -58,6 +58,50 @@ public class BankingAccountRepository
     }
 
 
+    // dbo.sp_bank_account_search
+    public async Task<List<BankingAccountSummaryResponseDto>> SearchAsync (
+        string? bankAccountNumber,
+        string? customerId,
+        string? accountType,
+        string? status, 
+        CancellationToken cancellationToken
+    )
+    {
+        var parameters = new Dictionary<string , object?>
+        {
+            ["@bank_account_number"] = bankAccountNumber,
+            ["@customer_id"] = customerId,
+            ["@account_type"] = accountType,
+            ["@status"] = status
+        };
+
+        var rows = await m_executor.QueryAsync (
+            "dbo.sp_bank_account_search",
+            parameters,
+            cancellationToken
+        );
+
+        var BankingAccount = new List<BankingAccountSummaryResponseDto>();
+
+        foreach (var row in rows)
+            BankingAccount.Add(ToSummary(row));
+
+        return BankingAccount;
+    }
+
+
+    private static BankingAccountSummaryResponseDto ToSummary (ResultRow row)
+    {
+        return new BankingAccountSummaryResponseDto (
+            BankAccountId: row.Get<long>("bank_account_id"),
+            BankAccountNumber: row.Get<string>("bank_account_number").Trim(),
+            CustomerId: row.Get<string>("customer_id").Trim(),
+            FullName: row.Get<string>("full_name"),
+            AccountType: row.Get<string>("account_type"),
+            Status: row.Get<string>("status")
+        );
+    }
+
     private static BankingAccountResponseDto ToBankingAccount (ResultRow row)
     {
         return new BankingAccountResponseDto (

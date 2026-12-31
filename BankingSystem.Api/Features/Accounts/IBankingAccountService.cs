@@ -25,4 +25,15 @@ public interface IBankingAccountService
         long bankAccountId,
         CancellationToken cancellationToken
     );
+
+
+    Task<List<BankingAccountSummaryResponseDto>> SearchAsync (
+        long accountId,
+        string role,
+        string? bankAccountNumber,
+        string? customerId,
+        string? accountType,
+        string? status,
+        CancellationToken cancellationToken
+    );
 }
