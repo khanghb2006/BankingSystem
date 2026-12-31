@@ -15,9 +15,9 @@ Chủ tài khoản và nhân viên xem chi tiết. Spec này thêm kiểm tra qu
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Accounts/AccountRepository.cs` | `GetByIdAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountService.cs, IAccountService.cs` | `GetByIdAsync`, `EnsureOwnedAsync(bankAccountId)` |
-| `BankingSystem.Api/Features/Accounts/AccountController.cs` | `GET /api/banking-accounts/{id}` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountRepository.cs` | `GetByIdAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountService.cs, IBankingAccountService.cs` | `GetByIdAsync`, `EnsureOwnedAsync(bankAccountId)` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountController.cs` | `GET /api/banking-accounts/{id}` |
 | `docs/tests/accounts/account.md` | Thêm nhóm ca `DTL`, ghi trước khi viết test |
 | `BankingSystem.Tests/Features/Accounts/` | Test `DTL-xx`, viết sau khi API build xanh |
 

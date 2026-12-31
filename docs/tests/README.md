@@ -16,6 +16,7 @@ Nguồn: [`PLAN.md`](../../PLAN.md) Task 3 · [`api_contract.md`](../api/api_con
 | [`users/customer.md`](users/customer.md) | `/api/customers`, `PUT /api/auth/me/image` | `CUS`, `PRF`, `UPD`, `SRC`, `SUM`, `IMG` |
 | [`users/employee.md`](users/employee.md) | `/api/admin/employee-accounts`, `/api/employees` | `ADM`, `EMP`, `EPF`, `EUP` |
 | [`branches/branch.md`](branches/branch.md) | `POST /api/branches` | `BCR-xx` |
+| [`accounts/account.md`](accounts/account.md) | `POST /api/banking-accounts` | `OPN-xx` |
 
 ## Ký hiệu
 

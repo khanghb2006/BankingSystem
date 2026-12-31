@@ -15,10 +15,10 @@ Khách hàng xem danh sách tài khoản của mình; nhân viên tra cứu theo
 
 | File | Việc làm |
 |---|---|
-| `BankingSystem.Api/Features/Accounts/Dtos/AccountSummaryResponseDto.cs` | Mới |
-| `BankingSystem.Api/Features/Accounts/AccountRepository.cs` | `SearchAsync` |
-| `BankingSystem.Api/Features/Accounts/AccountService.cs, IAccountService.cs` | `SearchAsync`: với `Customer`, ép `customerId` là của chính họ |
-| `BankingSystem.Api/Features/Accounts/AccountController.cs` | `GET /api/banking-accounts` |
+| `BankingSystem.Api/Features/Accounts/Dtos/BankingAccountSummaryResponseDto.cs` | Mới |
+| `BankingSystem.Api/Features/Accounts/BankingAccountRepository.cs` | `SearchAsync` |
+| `BankingSystem.Api/Features/Accounts/BankingAccountService.cs, IBankingAccountService.cs` | `SearchAsync`: với `Customer`, ép `customerId` là của chính họ |
+| `BankingSystem.Api/Features/Accounts/BankingAccountController.cs` | `GET /api/banking-accounts` |
 | `docs/tests/accounts/account.md` | Thêm nhóm ca `LST`, ghi trước khi viết test |
 | `BankingSystem.Tests/Features/Accounts/` | Test `LST-xx`, viết sau khi API build xanh |
 
