@@ -1,6 +1,6 @@
 # Spec accounts/02: Xem chi tiết tài khoản
 
-**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 01
+**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Xong · **Phụ thuộc:** 01
 
 ## Mục đích
 
@@ -42,8 +42,8 @@ Chủ tài khoản và nhân viên xem chi tiết. Spec này thêm kiểm tra qu
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Chủ tài khoản và nhân viên xem được
-- [ ] Khách khác → `403`
+- [x] Chủ tài khoản và nhân viên xem được
+- [x] Khách khác → `403`
 
 ## Ca test
 

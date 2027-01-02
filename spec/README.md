@@ -6,10 +6,11 @@ Mỗi module một thư mục; mỗi thư mục gồm các **spec nhỏ, mỗi s
 |---|---|---|---|---|
 | Xác thực | [`auth/`](auth/README.md) | UC-01, UC-02, UC-03, UC-06 (bước 1) | 3, 4, 5, 6, 7 | 10 (xong) |
 | Người dùng | [`users/`](users/README.md) | UC-04, UC-05, UC-06 | 6, 7 | 13 (12 xong, 1 chưa làm) |
-| Chi nhánh | [`branches/`](branches/README.md) | UC-07 | 2, 8 | 5 (2 xong, 3 hoãn) |
-| Tài khoản ngân hàng | [`accounts/`](accounts/README.md) | UC-08, UC-09 | 9 | 4 (chưa làm) |
+| Chi nhánh | [`branches/`](branches/README.md) | UC-07 | 2, 8 | 5 (2 xong, 3 bỏ) |
+| Tài khoản ngân hàng | [`accounts/`](accounts/README.md) | UC-08, UC-09 | 9 | 4 (xong) |
+| Giao dịch | [`transactions/`](transactions/README.md) | UC-10, UC-13 | 10 | 4 (chưa làm) |
 
-Module sau (giao dịch, thẻ, vay, tiết kiệm, thông báo, thống kê) **chưa có thư mục**: tạo khi bắt đầu task tương ứng, mỗi spec theo [`_template.md`](_template.md).
+Module sau (thẻ, vay, tiết kiệm, thông báo, thống kê) **chưa có thư mục**: tạo khi bắt đầu task tương ứng, mỗi spec theo [`_template.md`](_template.md).
 
 ## Quy ước
 

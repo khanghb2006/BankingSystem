@@ -1,6 +1,6 @@
 # Spec accounts/03: Tìm và liệt kê tài khoản
 
-**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 02
+**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Xong · **Phụ thuộc:** 02
 
 ## Mục đích
 
@@ -44,7 +44,7 @@ Khách hàng xem danh sách tài khoản của mình; nhân viên tra cứu theo
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Khách hàng chỉ thấy tài khoản của mình trong danh sách
+- [x] Khách hàng chỉ thấy tài khoản của mình trong danh sách
 
 ## Ca test
 

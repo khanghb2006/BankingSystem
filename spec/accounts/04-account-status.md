@@ -1,6 +1,6 @@
 # Spec accounts/04: Nhân viên đổi trạng thái tài khoản
 
-**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Chưa làm · **Phụ thuộc:** 02
+**Module:** `accounts` · **Task:** 9 · **Use case:** UC-09 · **Trạng thái:** Xong · **Phụ thuộc:** 02
 
 ## Mục đích
 
@@ -45,9 +45,9 @@ Nhân viên đóng băng, mở lại hoặc đóng tài khoản.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Nhân viên đóng băng → `Frozen`
-- [ ] Khách hàng tự đổi trạng thái → `403`
-- [ ] Tài khoản còn tiền không đóng được; tài khoản đã đóng không mở lại được
+- [x] Nhân viên đóng băng → `Frozen`
+- [x] Khách hàng tự đổi trạng thái → `403`
+- [x] Tài khoản còn tiền không đóng được; tài khoản đã đóng không mở lại được
 
 ## Ca test
 

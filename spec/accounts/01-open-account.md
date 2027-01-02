@@ -1,6 +1,6 @@
 # Spec accounts/01: Khách hàng mở tài khoản
 
-**Module:** `accounts` · **Task:** 9 · **Use case:** UC-08 · **Trạng thái:** Chưa làm · **Phụ thuộc:** users/01
+**Module:** `accounts` · **Task:** 9 · **Use case:** UC-08 · **Trạng thái:** Xong · **Phụ thuộc:** users/01
 
 ## Mục đích
 
@@ -45,8 +45,8 @@ Khách hàng mở tài khoản ngân hàng của chính mình. Đây là spec d�
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Mở tài khoản → `Active`, số dư `"0.00"`, số tài khoản 20 ký tự giữ số 0 đầu
-- [ ] Nhân viên, Admin gọi → `403`
+- [x] Mở tài khoản → `Active`, số dư `"0.00"`, số tài khoản 20 ký tự giữ số 0 đầu
+- [x] Nhân viên, Admin gọi → `403`
 
 ## Ca test
 

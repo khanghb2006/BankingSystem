@@ -194,7 +194,8 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 
 **Kết quả:** Admin mở, sửa, đóng chi nhánh; nhân viên xem tổng quan chi nhánh.
 
-> **Quyết định 2026-12-30:** chỉ làm phần mở chi nhánh (spec branches/02). Sửa, đóng/mở lại và tổng quan (spec 03–05) **hoãn** để sang Task 9; các tiêu chí tương ứng dưới đây chưa đạt.
+> **Quyết định 2026-12-30:** chỉ làm phần mở chi nhánh (spec branches/02). Sửa, đóng/mở lại và tổng quan (spec 03–05) hoãn để sang Task 9; các tiêu chí tương ứng dưới đây chưa đạt.
+> **Cập nhật 2027-01-02:** bỏ hẳn spec 03–05.
 
 **Phạm vi:** `Features/Branches`. **Dữ liệu:** `sp_branch_create`, `sp_branch_update`, `sp_branch_update_status`, `sp_branch_get_summary`.
 
@@ -227,8 +228,8 @@ Năm tình huống dễ gây hại nhất mà người dùng thật sẽ gặp. 
 - Xem tài khoản của người khác → `403`. *(Review Focus 2)*
 - Nhân viên đóng băng → `Frozen`; khách hàng tự đổi trạng thái → `403`.
 
-- [ ] Cài đặt → viết test → xanh.
-- [ ] Commit: `feat(accounts): open and manage banking accounts`
+- [x] Cài đặt → viết test → xanh.
+- [x] Commit: `feat(accounts): open and manage banking accounts`
 
 ### Task 10: Nạp, rút tiền & lịch sử giao dịch (UC-10, UC-13)
 
